@@ -56,13 +56,20 @@ class K12ApiClient {
   }
 
   Future<TextbookDetail> getTextbook(String textbookId) async {
-    final payload = await _getJson('/textbooks/$textbookId');
-    return TextbookDetail.fromJson(payload);
+    final payload = await _getJson('/mastery-paths/progress/$textbookId/map');
+    return TextbookDetail.fromMasteryMap(payload);
   }
 
   Future<EnrollResult> enrollTextbook(String textbookId) async {
-    final payload = await _postJson('/textbooks/$textbookId/enroll');
-    return EnrollResult.fromJson(payload);
+    // Mastery topics are already created in the Web UI — enrollment confirms
+    // the path exists by fetching its map.
+    await _getJson('/mastery-paths/progress/$textbookId/map');
+    return EnrollResult(
+      pathId: textbookId,
+      textbookId: textbookId,
+      status: 'active',
+      message: '已在学习',
+    );
   }
 
   Future<PetCollection> listPets() async {

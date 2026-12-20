@@ -126,6 +126,28 @@ class TextbookDetail {
           .toList(),
     );
   }
+
+  /// Parse from /api/mastery-paths/progress/{path_id}/map
+  factory TextbookDetail.fromMasteryMap(Map<String, dynamic> json) {
+    final map = json['map'] as Map<String, dynamic>? ?? {};
+    final modules = map['modules'] as List<dynamic>? ?? const [];
+    final counts = map['counts'] as Map<String, dynamic>? ?? {};
+    return TextbookDetail(
+      textbook: Textbook(
+        id: json['book_id'] as String? ?? '',
+        name: map['name'] as String? ?? json['name'] as String? ?? '',
+        knowledgePoints: (counts['total'] as num?)?.toInt() ?? 0,
+        units: modules.length,
+      ),
+      modules: modules
+          .map(
+            (item) => TextbookModule.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
+          .toList(),
+    );
+  }
 }
 
 class EnrollResult {
