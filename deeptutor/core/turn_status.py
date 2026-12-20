@@ -1,9 +1,9 @@
 """Durable turn statuses shared by the application and its stores."""
 
-from enum import StrEnum
+from enum import Enum
 
 
-class TurnStatus(StrEnum):
+class TurnStatus(str, Enum):
     QUEUED = "queued"
     RUNNING = "running"
     WAITING_INPUT = "waiting_input"

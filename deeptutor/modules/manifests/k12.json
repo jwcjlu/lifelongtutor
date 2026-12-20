@@ -45,8 +45,7 @@
           "k12_gamification",
           "rag",
           "read_source",
-          "ask_user",
-          "visualize"
+          "ask_user"
         ],
         "cli_aliases": [
           "k12",
