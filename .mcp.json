@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "penpot": {
+      "type": "http",
+      "url": "https://design.penpot.app/mcp/stream?userToken=eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIn0.dIeb8ivZz2dpMjEb5tXv4X0yw3NBQYVcU8Q-JbAFkbdsenu-oa9_BQ.Xiv2IFwEQrk4Bb5E.SDGEyiuQKgBEIiu5JsswIbMbVyRqBjW17dK2xGX9jBpQFAHg0N9RpvWIG9b6XX4XnBPeZ3oTTMuR9cffeCi2YTr0D0QcE9aQLQL3mzvijQWz6tYIeIFyl8MV1e1B_UL4tvVcpgljoS0cOXI6tdr1NgDj8VOmj0FvV3diyRIWnsEWD09VvMrnnJC6l1iySekkZJ7bcey73dV2hk_2zaR2V-g.zs6Pu0trBUl-mLzGYeg_8w",
+      "description": "Penpot design tool"
+    }
+  }
+}
