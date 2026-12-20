@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "k12",
+  "distribution": "deeptutor-k12",
+  "requires": [
+    "mastery",
+    "knowledge"
+  ],
+  "optional": [
+    "visualize",
+    "notebook",
+    "reading"
+  ],
+  "paths": [
+    "deeptutor/capabilities/k12",
+    "deeptutor/k12"
+  ],
+  "capabilities": {
+    "k12_lesson": {
+      "class_path": "deeptutor.capabilities.k12.lesson.capability:K12LessonCapability",
+      "manifest": {
+        "name": "k12_lesson",
+        "description": "K12 persona-driven adaptive lesson with teacher persona, safety checks, and gamification.",
+        "stages": [
+          "responding"
+        ],
+        "tools_used": [
+          "mastery_status",
+          "mastery_prepare_lesson",
+          "mastery_quiz",
+          "mastery_grade",
+          "mastery_skip_question",
+          "mastery_defer_objective",
+          "mastery_assess",
+          "mastery_build",
+          "mastery_mode",
+          "mastery_profile",
+          "mastery_revise",
+          "mastery_paths",
+          "mastery_switch",
+          "mastery_leave",
+          "k12_safety_check",
+          "k12_gamification",
+          "rag",
+          "read_source",
+          "ask_user",
+          "visualize"
+        ],
+        "cli_aliases": [
+          "k12",
+          "lesson"
+        ]
+      },
+      "order": 9
+    },
+    "k12_course": {
+      "class_path": "deeptutor.capabilities.k12.course.capability:K12CourseCapability",
+      "manifest": {
+        "name": "k12_course",
+        "description": "K12 curriculum-aware course navigation and textbook management.",
+        "stages": [
+          "sensing",
+          "recommending",
+          "handing_off"
+        ],
+        "tools_used": [
+          "k12_textbook_list",
+          "k12_textbook_enroll",
+          "k12_textbook_status",
+          "k12_kp_search",
+          "rag"
+        ],
+        "cli_aliases": [
+          "k12-course",
+          "course"
+        ]
+      },
+      "order": 10
+    }
+  },
+  "loops": {
+    "k12": {
+      "class_path": "deeptutor.capabilities.k12.lesson.loop:K12LoopCapability"
+    }
+  },
+  "tools": {
+    "k12_textbook_list": {
+      "class_path": "deeptutor.capabilities.k12.course.tools:K12TextbookListTool",
+      "order": 400
+    },
+    "k12_textbook_enroll": {
+      "class_path": "deeptutor.capabilities.k12.course.tools:K12TextbookEnrollTool",
+      "order": 401
+    },
+    "k12_textbook_status": {
+      "class_path": "deeptutor.capabilities.k12.course.tools:K12TextbookStatusTool",
+      "order": 402
+    },
+    "k12_kp_search": {
+      "class_path": "deeptutor.capabilities.k12.course.tools:K12KpSearchTool",
+      "order": 403
+    },
+    "k12_safety_check": {
+      "class_path": "deeptutor.capabilities.k12.safety.checker:K12SafetyCheckTool",
+      "order": 404
+    },
+    "k12_gamification": {
+      "class_path": "deeptutor.capabilities.k12.lesson.gamification:K12GamificationTool",
+      "order": 405
+    }
+  },
+  "commands": [],
+  "navigation": [],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

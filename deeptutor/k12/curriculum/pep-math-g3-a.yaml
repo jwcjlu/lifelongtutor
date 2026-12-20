@@ -1,0 +1,161 @@
+# 人教版数学三年级上册
+# PEP Math Grade 3 Semester A
+
+id: pep-math-g3-a
+name: 人教版数学三年级上册
+subject: math
+grade: 3
+semester: 上
+standard: cn_curriculum_2022
+language: zh
+publisher: 人民教育出版社
+description: 适合三年级学生的数学教材，包含时、分、秒，万以内的加法和减法，测量，倍的认识等8个单元。
+kb_name: ""
+recommended_personas:
+  - teacher_li
+  - teacher_wang
+modules:
+  - id: pep-m3-u1
+    name: 时、分、秒
+    order: 1
+    source_pages: 第2-8页
+    knowledge_points:
+      - kp_id: pep-m3-u1-k1
+        name: 认识秒
+        type: memory
+        difficulty: 1
+        estimated_minutes: 10
+        canonical_id: math.grade3.measurement.time_units
+        quiz_templates:
+          - "秒针走一圈是多少秒？"
+          - "1分钟等于多少秒？"
+      - kp_id: pep-m3-u1-k2
+        name: 时间单位的换算
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 15
+        prerequisite_ids: [pep-m3-u1-k1]
+        canonical_id: math.grade3.measurement.time_conversion
+        quiz_templates:
+          - "2分 = （ ）秒"
+          - "180秒 = （ ）分"
+          - "1分30秒 = （ ）秒"
+      - kp_id: pep-m3-u1-k3
+        name: 经过时间的计算
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u1-k2]
+        canonical_id: math.grade3.measurement.elapsed_time
+        quiz_templates:
+          - "小明7:30开始写作业，8:05写完，用了多长时间？"
+          - "一节课40分钟，9:00下课，是几点开始的？"
+  - id: pep-m3-u2
+    name: 万以内的加法和减法（一）
+    order: 2
+    source_pages: 第9-20页
+    knowledge_points:
+      - kp_id: pep-m3-u2-k1
+        name: 口算两位数加减
+        type: procedure
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: math.grade3.arithmetic.mental_two_digit
+        quiz_templates:
+          - "34 + 25 = （ ）"
+          - "67 - 23 = （ ）"
+      - kp_id: pep-m3-u2-k2
+        name: 几百几十加减几百几十
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 15
+        prerequisite_ids: [pep-m3-u2-k1]
+        canonical_id: math.grade3.arithmetic.round_hundreds
+        quiz_templates:
+          - "380 + 550 = （ ）"
+          - "720 - 460 = （ ）"
+      - kp_id: pep-m3-u2-k3
+        name: 用估算解决问题
+        type: concept
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u2-k2]
+        canonical_id: math.grade3.arithmetic.estimation
+        quiz_templates:
+          - "一本书203页，大约200页，3本这样的书大约多少页？"
+  - id: pep-m3-u3
+    name: 测量
+    order: 3
+    source_pages: 第21-35页
+    knowledge_points:
+      - kp_id: pep-m3-u3-k1
+        name: 毫米、分米的认识
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: math.grade3.measurement.length_mm_dm
+      - kp_id: pep-m3-u3-k2
+        name: 千米的认识
+        type: memory
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: math.grade3.measurement.length_km
+      - kp_id: pep-m3-u3-k3
+        name: 吨的认识
+        type: memory
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: math.grade3.measurement.weight_ton
+      - kp_id: pep-m3-u3-k4
+        name: 长度单位和质量单位的换算
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u3-k1, pep-m3-u3-k2, pep-m3-u3-k3]
+        canonical_id: math.grade3.measurement.unit_conversion
+  - id: pep-m3-u4
+    name: 万以内的加法和减法（二）
+    order: 4
+    source_pages: 第36-49页
+    knowledge_points:
+      - kp_id: pep-m3-u4-k1
+        name: 万以内的不进位加法
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: math.grade3.arithmetic.add_without_carry
+      - kp_id: pep-m3-u4-k2
+        name: 万以内的进位加法
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u4-k1]
+        canonical_id: math.grade3.arithmetic.add_with_carry
+        quiz_templates:
+          - "368 + 257 = （ ）"
+          - "529 + 386 = （ ）"
+      - kp_id: pep-m3-u4-k3
+        name: 万以内的不退位减法
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: math.grade3.arithmetic.sub_without_borrow
+      - kp_id: pep-m3-u4-k4
+        name: 万以内的退位减法
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u4-k3]
+        canonical_id: math.grade3.arithmetic.sub_with_borrow
+        quiz_templates:
+          - "625 - 389 = （ ）"
+          - "800 - 456 = （ ）"
+      - kp_id: pep-m3-u4-k5
+        name: 加法和减法的验算
+        type: procedure
+        difficulty: 4
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u4-k2, pep-m3-u4-k4]
+        canonical_id: math.grade3.arithmetic.checking
+        quiz_templates:
+          - "算一算，再用另一种方法验算：456 + 289 = 745，是对的吗？"
