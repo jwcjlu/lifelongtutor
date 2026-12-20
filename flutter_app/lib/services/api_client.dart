@@ -33,18 +33,11 @@ class K12ApiClient {
   final Uri baseUrl;
   final http.Client _httpClient;
 
-  static final Uri defaultBaseUrl = Uri.parse('http://127.0.0.1:8001/api/k12');
+  static final Uri defaultBaseUrl = Uri.parse('http://127.0.0.1:8001/api');
 
   Future<List<Textbook>> listTextbooks({int? grade, String? subject}) async {
-    final query = <String, String>{};
-    if (grade != null) {
-      query['grade'] = '$grade';
-    }
-    if (subject != null) {
-      query['subject'] = subject;
-    }
-    final payload = await _getJson('/textbooks', query: query);
-    return Textbook.listFromJson(payload);
+    final payload = await _getJson('/mastery-paths/topics');
+    return Textbook.listFromMasteryTopics(payload);
   }
 
   Future<GamificationState> getGamification() async {

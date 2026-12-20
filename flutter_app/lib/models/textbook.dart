@@ -2,12 +2,12 @@ class Textbook {
   const Textbook({
     required this.id,
     required this.name,
-    required this.subject,
-    required this.grade,
-    required this.semester,
-    required this.publisher,
-    required this.units,
-    required this.knowledgePoints,
+    this.subject = '',
+    this.grade = 0,
+    this.semester = '',
+    this.publisher = '',
+    this.units = 0,
+    this.knowledgePoints = 0,
     this.description = '',
   });
 
@@ -25,14 +25,31 @@ class Textbook {
     return Textbook(
       id: json['id'] as String,
       name: json['name'] as String,
-      subject: json['subject'] as String,
-      grade: (json['grade'] as num).toInt(),
+      subject: json['subject'] as String? ?? '',
+      grade: (json['grade'] as num?)?.toInt() ?? 0,
       semester: json['semester'] as String? ?? '',
       publisher: json['publisher'] as String? ?? '',
       units: (json['units'] as num?)?.toInt() ?? 0,
       knowledgePoints: (json['knowledge_points'] as num?)?.toInt() ?? 0,
       description: json['description'] as String? ?? '',
     );
+  }
+
+  /// Parse from /api/mastery-paths/topics response
+  static List<Textbook> listFromMasteryTopics(Map<String, dynamic> json) {
+    final items = json['topics'] as List<dynamic>? ?? const [];
+    return items.map((item) {
+      final m = Map<String, dynamic>.from(item as Map);
+      final map = m['map'] as Map<String, dynamic>? ?? {};
+      final counts = map['counts'] as Map<String, dynamic>? ?? {};
+      final modules = map['modules'] as List<dynamic>? ?? const [];
+      return Textbook(
+        id: m['path_id'] as String? ?? '',
+        name: map['name'] as String? ?? m['name'] as String? ?? '',
+        knowledgePoints: (counts['total'] as num?)?.toInt() ?? 0,
+        units: modules.length,
+      );
+    }).toList();
   }
 
   static List<Textbook> listFromJson(Map<String, dynamic> json) {
