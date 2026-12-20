@@ -285,6 +285,3 @@ class K12KpSearchTool(BaseTool):
             content="\n".join(lines),
             metadata={"matches": results},
         )
-
-
-import asyncio
