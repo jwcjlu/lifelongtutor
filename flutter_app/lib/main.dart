@@ -30,7 +30,7 @@ import 'services/audio_service.dart';
 import 'services/recorder_service.dart';
 
 void main() {
-  runApp(const K12StudentApp(useRemoteAuth: true));
+  runApp(const K12StudentApp(skipLogin: true));
 }
 
 class K12StudentApp extends StatefulWidget {
