@@ -8,7 +8,6 @@ Extends the course_study pattern from DeepTutor core.
 
 from __future__ import annotations
 
-from deeptutor.capabilities.course_study.capability import CourseStudyCapability
 from deeptutor.core.capability_protocol import TurnCapability
 from deeptutor.core.context import UnifiedContext
 from deeptutor.core.stream import StreamEvent
@@ -40,14 +39,14 @@ class K12CourseCapability(TurnCapability):
             )
 
         # Check what textbooks the student is enrolled in
-        from deeptutor.k12 import list_textbooks
+        from deeptutor.k12 import list_textbooks, mastery_path_id_for
         from deeptutor.learning.storage import LearningStore
         from deeptutor.learning.policy import map_summary
 
         store = LearningStore()
         enrolled = []
         for tb in list_textbooks():
-            path_id = f"k12:{tb.id}"
+            path_id = mastery_path_id_for(tb.id)
             progress = store.load(path_id)
             if progress is not None and progress.modules:
                 summary = map_summary(progress)
@@ -129,6 +128,9 @@ class K12CourseCapability(TurnCapability):
                         },
                     )
                 )
+                from deeptutor.capabilities.k12.lesson.capability import K12LessonCapability
+
+                await K12LessonCapability().run(context, stream)
 
 
 __all__ = ["K12CourseCapability"]

@@ -1,0 +1,107 @@
+# 人教版语文三年级上册
+# PEP Chinese Grade 3 Semester A
+
+id: pep-chinese-g3-a
+name: 人教版语文三年级上册
+subject: chinese
+grade: 3
+semester: 上
+standard: cn_curriculum_2022
+language: zh
+publisher: 人民教育出版社
+description: 适合三年级学生的语文教材，包含学校生活、金秋时节、童话世界、预测推理等单元。
+kb_name: ""
+recommended_personas:
+  - teacher-wang
+modules:
+  - id: pep-c3-u1
+    name: 学校生活
+    order: 1
+    source_pages: 第2-18页
+    knowledge_points:
+      - kp_id: pep-c3-u1-k1
+        name: 朗读并理解课文大意
+        type: concept
+        difficulty: 1
+        estimated_minutes: 15
+        canonical_id: chinese.grade3.reading.main_idea
+        quiz_templates:
+          - "这篇课文主要写了什么？"
+          - "找出课文的中心句。"
+      - kp_id: pep-c3-u1-k2
+        name: 认识并书写本课生字
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        prerequisite_ids: [pep-c3-u1-k1]
+        canonical_id: chinese.grade3.literacy.new_characters
+        quiz_templates:
+          - "“晨”字的读音是什么？"
+          - "用“认真”组一个词。"
+  - id: pep-c3-u2
+    name: 金秋时节
+    order: 2
+    source_pages: 第19-36页
+    knowledge_points:
+      - kp_id: pep-c3-u2-k1
+        name: 体会秋天景物描写
+        type: concept
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: chinese.grade3.reading.scenery
+        quiz_templates:
+          - "课文从哪些方面写秋天？"
+          - "找出一句描写秋天颜色的句子。"
+      - kp_id: pep-c3-u2-k2
+        name: 仿写景物句子
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 18
+        prerequisite_ids: [pep-c3-u2-k1]
+        canonical_id: chinese.grade3.writing.sentence_imitation
+        quiz_templates:
+          - "仿照课文写一句描写秋天的话。"
+  - id: pep-c3-u3
+    name: 童话世界
+    order: 3
+    source_pages: 第37-54页
+    knowledge_points:
+      - kp_id: pep-c3-u3-k1
+        name: 梳理童话故事情节
+        type: concept
+        difficulty: 2
+        estimated_minutes: 16
+        canonical_id: chinese.grade3.reading.plot
+        quiz_templates:
+          - "故事的起因、经过、结果是什么？"
+      - kp_id: pep-c3-u3-k2
+        name: 体会人物心情
+        type: concept
+        difficulty: 2
+        estimated_minutes: 14
+        prerequisite_ids: [pep-c3-u3-k1]
+        canonical_id: chinese.grade3.reading.character_feeling
+        quiz_templates:
+          - "主人公为什么难过？"
+  - id: pep-c3-u4
+    name: 预测与推理
+    order: 4
+    source_pages: 第55-72页
+    knowledge_points:
+      - kp_id: pep-c3-u4-k1
+        name: 根据线索预测下文
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 18
+        canonical_id: chinese.grade3.reading.prediction
+        quiz_templates:
+          - "根据题目和插图，猜猜接下来会发生什么。"
+      - kp_id: pep-c3-u4-k2
+        name: 用课文内容说明理由
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 16
+        prerequisite_ids: [pep-c3-u4-k1]
+        canonical_id: chinese.grade3.reading.evidence
+        quiz_templates:
+          - "你为什么这样预测？请用课文里的线索说明。"

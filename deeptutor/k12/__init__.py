@@ -23,6 +23,14 @@ def _load_yaml(path: Path) -> dict[str, Any]:
 _K12_DATA = Path(__file__).resolve().parent
 
 
+def mastery_path_id_for(textbook_id: str) -> str:
+    """Return a LearningStore-safe path id for a textbook.
+
+    LearningStore rejects ``:`` in ids, so the textbook key uses a hyphen.
+    """
+    return f"k12-{textbook_id}"
+
+
 @dataclass(frozen=True, slots=True)
 class Textbook:
     """One textbook edition (e.g. PEP Math Grade 3 Semester A)."""
@@ -122,6 +130,8 @@ def list_textbooks(
             data = _load_yaml(tb_file)
         except Exception:
             continue
+        if not isinstance(data, dict) or not {"id", "name", "subject", "grade"} <= set(data):
+            continue
         tb = Textbook(
             id=data["id"],
             name=data["name"],
@@ -164,6 +174,7 @@ def textbook_modules(textbook_id: str) -> list[TextbookModule]:
                 "estimated_minutes": kp.get("estimated_minutes", 15),
                 "prerequisite_ids": kp.get("prerequisite_ids", []),
                 "canonical_id": kp.get("canonical_id", ""),
+                "quiz_templates": kp.get("quiz_templates", []),
             }
             for kp in mod_data.get("knowledge_points", [])
         ]

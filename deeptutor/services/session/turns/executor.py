@@ -690,6 +690,18 @@ class TurnExecutor:
                 if requested_persona
                 else ""
             )
+            if requested_persona and not persona_context:
+                try:
+                    from deeptutor.capabilities.k12.teacher.presets import (
+                        assemble_persona_prompt,
+                        load_teacher_persona,
+                    )
+
+                    preset = load_teacher_persona(requested_persona)
+                    if preset is not None:
+                        persona_context = assemble_persona_prompt(preset)
+                except Exception:
+                    pass
             active_persona = requested_persona if persona_context else ""
 
             from deeptutor.services.skill.runtime import skill_context

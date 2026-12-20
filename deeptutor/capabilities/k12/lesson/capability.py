@@ -27,6 +27,19 @@ class K12LessonCapability(TurnCapability):
     manifest = builtin_capability_manifest("k12_lesson")
 
     async def run(self, context: UnifiedContext, stream: StreamBusProtocol) -> None:
+        from deeptutor.capabilities.k12.safety.checker import screen_text
+
+        language = "zh" if str(context.language or "zh").startswith("zh") else "en"
+        is_safe, safe_text, reason = screen_text(context.user_message or "", language=language)
+        if not is_safe:
+            concrete_stream = cast(StreamBus, stream)
+            await concrete_stream.content(
+                safe_text,
+                source="k12_lesson",
+                metadata={"safe": False, "reason": reason},
+            )
+            return
+
         binding = resolve_mastery_path_binding(
             configured_path_id=str(context.metadata.get("mastery_path_id") or ""),
             book_references=(context.metadata or {}).get("book_references", []),

@@ -1,0 +1,109 @@
+# 人教版英语三年级上册
+# PEP English Grade 3 Semester A
+
+id: pep-english-g3-a
+name: 人教版英语三年级上册
+subject: english
+grade: 3
+semester: 上
+standard: cn_curriculum_2022
+language: en
+publisher: 人民教育出版社
+description: 适合三年级学生的英语教材，包含问候、颜色、身体部位和动物等单元。
+kb_name: ""
+recommended_personas:
+  - teacher-chen
+modules:
+  - id: pep-e3-u1
+    name: Hello
+    order: 1
+    source_pages: Unit 1
+    knowledge_points:
+      - kp_id: pep-e3-u1-k1
+        name: 用英语打招呼
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: english.grade3.speaking.greetings
+        quiz_templates:
+          - "How do you greet a friend in the morning?"
+          - "Complete: Hello, I'm ___."
+      - kp_id: pep-e3-u1-k2
+        name: 介绍自己的名字
+        type: procedure
+        difficulty: 1
+        estimated_minutes: 12
+        prerequisite_ids: [pep-e3-u1-k1]
+        canonical_id: english.grade3.speaking.introduce
+        quiz_templates:
+          - "What's your name?"
+          - "Say your name in English."
+  - id: pep-e3-u2
+    name: Colours
+    order: 2
+    source_pages: Unit 2
+    knowledge_points:
+      - kp_id: pep-e3-u2-k1
+        name: 认识常见颜色词
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: english.grade3.vocab.colours
+        quiz_templates:
+          - "What colour is the sky?"
+          - "Say three colour words."
+      - kp_id: pep-e3-u2-k2
+        name: 用颜色描述物品
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 14
+        prerequisite_ids: [pep-e3-u2-k1]
+        canonical_id: english.grade3.speaking.describe_colour
+        quiz_templates:
+          - "Describe a red apple in English."
+  - id: pep-e3-u3
+    name: Look at me
+    order: 3
+    source_pages: Unit 3
+    knowledge_points:
+      - kp_id: pep-e3-u3-k1
+        name: 认识身体部位单词
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: english.grade3.vocab.body
+        quiz_templates:
+          - "Touch your nose."
+          - "What do you see with?"
+      - kp_id: pep-e3-u3-k2
+        name: 听指令做动作
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 14
+        prerequisite_ids: [pep-e3-u3-k1]
+        canonical_id: english.grade3.listening.instructions
+        quiz_templates:
+          - "Follow: Close your eyes."
+  - id: pep-e3-u4
+    name: We love animals
+    order: 4
+    source_pages: Unit 4
+    knowledge_points:
+      - kp_id: pep-e3-u4-k1
+        name: 认识常见动物单词
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: english.grade3.vocab.animals
+        quiz_templates:
+          - "What animal says woof?"
+          - "Name two farm animals."
+      - kp_id: pep-e3-u4-k2
+        name: 表达喜欢的动物
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 14
+        prerequisite_ids: [pep-e3-u4-k1]
+        canonical_id: english.grade3.speaking.likes
+        quiz_templates:
+          - "I like ___ because ___."

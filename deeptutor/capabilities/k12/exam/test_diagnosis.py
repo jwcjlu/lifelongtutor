@@ -170,7 +170,7 @@ class TestExamDiagnosisReport:
                 kp_id="kp_add",
                 kp_name="进位加法",
                 total_questions=6,
-                correct=2,
+                correct=4,
                 errors=[
                     DiagnosedError(
                         question_id="q10",

@@ -1,0 +1,77 @@
+# 教科版科学三年级上册
+# Science Grade 3 Semester A
+
+id: pep-science-g3-a
+name: 教科版科学三年级上册
+subject: science
+grade: 3
+semester: 上
+standard: cn_curriculum_2022
+language: zh
+publisher: 教育科学出版社
+description: 适合三年级学生的科学教材，包含植物、动物、水和天气观察。
+kb_name: ""
+recommended_personas:
+  - captain-science
+modules:
+  - id: pep-s3-u1
+    name: 植物的一生
+    order: 1
+    source_pages: 第1单元
+    knowledge_points:
+      - kp_id: pep-s3-u1-k1
+        name: 观察种子萌发
+        type: concept
+        difficulty: 1
+        estimated_minutes: 15
+        canonical_id: science.grade3.plants.germination
+        quiz_templates:
+          - "种子发芽需要哪些条件？"
+      - kp_id: pep-s3-u1-k2
+        name: 认识植物的根茎叶
+        type: memory
+        difficulty: 1
+        estimated_minutes: 12
+        prerequisite_ids: [pep-s3-u1-k1]
+        canonical_id: science.grade3.plants.structure
+        quiz_templates:
+          - "植物的根有什么作用？"
+  - id: pep-s3-u2
+    name: 动物的生活
+    order: 2
+    source_pages: 第2单元
+    knowledge_points:
+      - kp_id: pep-s3-u2-k1
+        name: 比较动物的外形特征
+        type: concept
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: science.grade3.animals.features
+        quiz_templates:
+          - "鱼为什么能在水里呼吸？"
+  - id: pep-s3-u3
+    name: 水
+    order: 3
+    source_pages: 第3单元
+    knowledge_points:
+      - kp_id: pep-s3-u3-k1
+        name: 观察水的三态变化
+        type: concept
+        difficulty: 2
+        estimated_minutes: 16
+        canonical_id: science.grade3.water.states
+        quiz_templates:
+          - "冰融化后变成了什么？"
+  - id: pep-s3-u4
+    name: 天气
+    order: 4
+    source_pages: 第4单元
+    knowledge_points:
+      - kp_id: pep-s3-u4-k1
+        name: 记录一周天气
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 18
+        canonical_id: science.grade3.weather.observe
+        quiz_templates:
+          - "今天是晴天还是阴天？你是怎么判断的？"

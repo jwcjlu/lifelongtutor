@@ -99,7 +99,7 @@ def threshold_for_level(level: int) -> PetStage:
 class PetAppearance:
     """Visual properties of a pet."""
 
-    base_color: str = "#FF6B6B"
+    base_color: str = ""
     pattern: str = "solid"
     accessory: str = ""
     size: float = 0.5
@@ -126,7 +126,7 @@ class Pet:
     unlocked_skins: list[str] = field(default_factory=list)
 
     def __post_init__(self):
-        if self.appearance.base_color == "":
+        if not self.appearance.base_color:
             self.appearance.base_color = SPECIES_BASE_COLORS.get(
                 self.species, "#FF6B6B"
             )

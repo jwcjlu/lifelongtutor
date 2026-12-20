@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5f8ffa73cb14c866ac544ef1df52ad689de2f006ec443b293ac6d78d6e1cb5f9",
+  "fingerprint": "19905609824d5d8ec74d7c94b27fcde250ef1e40134dc7d5abde9a8021ee2578",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -2127,6 +2127,192 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.k12:router": [
+      {
+        "path": "/textbooks",
+        "name": "list_k12_textbooks",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/textbooks/{textbook_id}",
+        "name": "get_k12_textbook",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/textbooks/{textbook_id}/enroll",
+        "name": "enroll_k12_textbook",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/profile",
+        "name": "get_k12_profile",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/profile",
+        "name": "update_k12_profile",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/personas/presets",
+        "name": "list_k12_persona_presets",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pets",
+        "name": "list_k12_pets",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pets/adopt",
+        "name": "adopt_k12_pet",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/pets/{subject}/feed",
+        "name": "feed_k12_pet",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/words",
+        "name": "list_k12_words",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/words",
+        "name": "add_k12_words",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/words/{word_id}/practice",
+        "name": "practice_k12_word",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/archive",
+        "name": "get_k12_archive",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/exams/diagnose",
+        "name": "diagnose_k12_exam",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/gamification",
+        "name": "get_k12_gamification",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/gamification/check-in",
+        "name": "check_in_k12_gamification",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/errors",
+        "name": "list_k12_errors",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/errors",
+        "name": "record_k12_error",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/errors/{question_id}/advance",
+        "name": "advance_k12_error",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/errors/{question_id}/lecture",
+        "name": "lecture_k12_error",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/errors/{question_id}/variant",
+        "name": "grade_k12_error_variant",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/voice/tts",
+        "name": "k12_voice_tts",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/voice/stt",
+        "name": "k12_voice_stt",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       }
     ],

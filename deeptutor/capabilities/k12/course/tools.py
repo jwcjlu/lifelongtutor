@@ -3,27 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+from functools import partial
 from typing import Any
 
 from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
 from deeptutor.k12 import (
-    StudentTextbook,
     list_textbooks,
+    mastery_path_id_for,
     search_kp,
     textbook_modules,
 )
-
-
-def _student_textbook_store():
-    """Return a dict of student_id -> list[StudentTextbook] stored in extension state.
-
-    In production this would be a proper database table. This in-memory
-    dict is the sprint-1 scaffolding.
-    """
-    from deeptutor.core.context import UnifiedContext
-
-    ctx = UnifiedContext()
-    return {}
 
 
 class K12TextbookListTool(BaseTool):
@@ -130,7 +119,7 @@ class K12TextbookEnrollTool(BaseTool):
 
         store = LearningStore()
         modules = textbook_modules(textbook_id)
-        path_id = f"k12:{textbook_id}"
+        path_id = mastery_path_id_for(textbook_id)
 
         existing = store.load(path_id)
         if existing is not None and existing.modules:
@@ -164,7 +153,15 @@ class K12TextbookEnrollTool(BaseTool):
                 )
             tx.emit("path.created", {})
 
-        await asyncio.to_thread(store.mutate, path_id, build)
+        await asyncio.to_thread(partial(store.mutate, path_id, build, create=True))
+
+        from deeptutor.k12.profile import current_student_id, get_student_profile_store
+
+        profile_store = get_student_profile_store()
+        student_id = current_student_id()
+        if profile_store.load(student_id) is None:
+            profile_store.upsert(user_id=student_id, nickname="", grade=tb.grade)
+        profile_store.enroll(student_id, textbook_id)
 
         kp_total = sum(len(m.knowledge_points) for m in modules)
         return ToolResult(
@@ -191,14 +188,13 @@ class K12TextbookStatusTool(BaseTool):
         )
 
     async def execute(self, **kwargs: Any) -> ToolResult:
-        from deeptutor.k12 import list_textbooks
         from deeptutor.learning.storage import LearningStore
         from deeptutor.learning.policy import map_summary
 
         store = LearningStore()
         results = []
         for tb in list_textbooks():
-            path_id = f"k12:{tb.id}"
+            path_id = mastery_path_id_for(tb.id)
             progress = store.load(path_id)
             if progress is None or not progress.modules:
                 continue

@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from deeptutor.capabilities.k12.lesson.gamification_store import (
+    EVENT_POINTS,
+    get_gamification_store,
+)
 from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
+from deeptutor.k12.profile import current_student_id
 
 
 class K12GamificationTool(BaseTool):
@@ -40,14 +45,13 @@ class K12GamificationTool(BaseTool):
     async def execute(self, **kwargs: Any) -> ToolResult:
         event = str(kwargs.get("event", ""))
         detail = str(kwargs.get("detail", ""))
+        student_id = current_student_id()
+        store = get_gamification_store()
+        state = store.award(student_id, event, detail=detail)
+        if event == "lesson_complete":
+            state = store.record_study_day(student_id)
 
-        points = {
-            "quiz_correct": 10,
-            "lesson_complete": 50,
-            "kp_mastered": 100,
-            "streak_milestone": 200,
-        }.get(event, 0)
-
+        points = EVENT_POINTS.get(event, 0)
         return ToolResult(
             content=(
                 f"+{points} points! {detail}"
@@ -57,5 +61,8 @@ class K12GamificationTool(BaseTool):
             metadata={
                 "event": event,
                 "points": points,
+                "total_points": state.points,
+                "streak_days": state.streak_days,
+                "badges": list(state.badges),
             },
         )

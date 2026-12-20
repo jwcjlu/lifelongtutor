@@ -72,6 +72,17 @@ class K12LoopCapability(MasteryLoopCapability):
 
         return updated
 
+    def final_text_override(self, context: UnifiedContext, final_text: str) -> str | None:
+        """Replace age-inappropriate model output before it reaches the student."""
+        if self.is_active(context) and final_text.strip():
+            from deeptutor.capabilities.k12.safety.checker import screen_text
+
+            language = "zh" if str(context.language or "zh").startswith("zh") else "en"
+            is_safe, safe_text, _reason = screen_text(final_text, language=language)
+            if not is_safe:
+                return safe_text
+        return super().final_text_override(context, final_text)
+
 
 def _resolve_teacher_persona(context: UnifiedContext) -> str:
     """Build the teacher persona block for the system prompt.
@@ -80,15 +91,22 @@ def _resolve_teacher_persona(context: UnifiedContext) -> str:
     otherwise falls back to the default encouraging teacher.
     """
     persona_raw = (context.persona_context or "").strip()
+    persona_id = str(context.metadata.get("k12_teacher_persona_id") or "").strip()
+    grade = _current_grade(context)
+    from deeptutor.capabilities.k12.teacher.presets import (
+        assemble_persona_prompt,
+        load_teacher_persona,
+    )
+
+    for candidate in (persona_id, persona_raw):
+        if not candidate:
+            continue
+        persona = load_teacher_persona(candidate)
+        if persona is not None:
+            return assemble_persona_prompt(persona, grade=grade)
+
     if persona_raw:
         return persona_raw
-
-    persona_id = str(context.metadata.get("k12_teacher_persona_id") or "").strip()
-    if persona_id:
-        # TODO: load from persona service
-        pass
-
-    grade = _current_grade(context)
     return _default_persona_prompt(grade)
 
 

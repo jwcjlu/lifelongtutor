@@ -13,7 +13,8 @@
   ],
   "paths": [
     "deeptutor/capabilities/k12",
-    "deeptutor/k12"
+    "deeptutor/k12",
+    "deeptutor/api/routers/k12.py"
   ],
   "capabilities": {
     "k12_lesson": {
@@ -111,7 +112,19 @@
       "order": 405
     }
   },
-  "routes": [],
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.k12:router",
+      "options": {
+        "prefix": "/api/k12",
+        "tags": [
+          "k12"
+        ]
+      },
+      "auth": "learning",
+      "order": 640
+    }
+  ],
   "commands": [],
   "navigation": [],
   "services": [],

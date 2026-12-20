@@ -14,9 +14,9 @@ from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter
 # ---- Keyword lists (v1: regex-based) ----
 
 _PII_PATTERNS = [
-    re.compile(r"\b\d{11}\b"),  # phone number
-    re.compile(r"\b\d{17}[\dXx]\b"),  # ID card
-    re.compile(r"\b\d{6}\b.*?\b\d{4}\b.*?\b\d{4}\b.*?\b\d{4}\b"),  # bank card
+    re.compile(r"(?<!\d)\d{11}(?!\d)"),  # phone number; \b fails next to Chinese
+    re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)"),  # ID card
+    re.compile(r"(?<!\d)\d{16,19}(?!\d)"),  # bank card
     re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"),  # email
 ]
 
@@ -66,6 +66,19 @@ def _check_text(text: str) -> tuple[bool, str]:
     return True, ""
 
 
+def screen_text(text: str, *, language: str = "zh") -> tuple[bool, str, str]:
+    """Return (is_safe, student_facing_text, reason).
+
+    Unsafe text is replaced with an age-appropriate fallback so the original
+    content never reaches the student.
+    """
+    is_safe, reason = _check_text(text)
+    if is_safe:
+        return True, text, ""
+    fallback = _SAFE_FALLBACK_CN if language == "zh" else _SAFE_FALLBACK_EN
+    return False, fallback, reason
+
+
 class K12SafetyCheckTool(BaseTool):
     """Screen text for age-inappropriate content before it reaches the student."""
 
@@ -100,7 +113,7 @@ class K12SafetyCheckTool(BaseTool):
         text = str(kwargs.get("text", ""))
         language = str(kwargs.get("language", "zh")).strip()
 
-        is_safe, reason = _check_text(text)
+        is_safe, student_text, reason = screen_text(text, language=language)
 
         if is_safe:
             return ToolResult(
@@ -108,8 +121,7 @@ class K12SafetyCheckTool(BaseTool):
                 metadata={"safe": True},
             )
 
-        fallback = _SAFE_FALLBACK_CN if language == "zh" else _SAFE_FALLBACK_EN
         return ToolResult(
-            content=fallback,
+            content=student_text,
             metadata={"safe": False, "reason": reason},
         )

@@ -159,3 +159,153 @@ modules:
         canonical_id: math.grade3.arithmetic.checking
         quiz_templates:
           - "算一算，再用另一种方法验算：456 + 289 = 745，是对的吗？"
+  - id: pep-m3-u5
+    name: 倍的认识
+    order: 5
+    source_pages: 第50-58页
+    knowledge_points:
+      - kp_id: pep-m3-u5-k1
+        name: 认识倍
+        type: concept
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: math.grade3.arithmetic.multiple_concept
+        quiz_templates:
+          - "小红有3朵花，小明的花是小红的2倍，小明有几朵？"
+          - "6是2的几倍？"
+      - kp_id: pep-m3-u5-k2
+        name: 求一个数是另一个数的几倍
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 15
+        prerequisite_ids: [pep-m3-u5-k1]
+        canonical_id: math.grade3.arithmetic.multiple_divide
+        quiz_templates:
+          - "12里面有几个3？12是3的几倍？"
+      - kp_id: pep-m3-u5-k3
+        name: 求一个数的几倍是多少
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 18
+        prerequisite_ids: [pep-m3-u5-k1]
+        canonical_id: math.grade3.arithmetic.multiple_multiply
+        quiz_templates:
+          - "一支铅笔2元，钢笔的价钱是铅笔的4倍，钢笔多少元？"
+  - id: pep-m3-u6
+    name: 多位数乘一位数
+    order: 6
+    source_pages: 第59-78页
+    knowledge_points:
+      - kp_id: pep-m3-u6-k1
+        name: 口算整十整百数乘一位数
+        type: procedure
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: math.grade3.arithmetic.mental_multiply
+        quiz_templates:
+          - "20 × 3 = （ ）"
+          - "300 × 2 = （ ）"
+      - kp_id: pep-m3-u6-k2
+        name: 多位数乘一位数的不进位乘法
+        type: procedure
+        difficulty: 2
+        estimated_minutes: 15
+        prerequisite_ids: [pep-m3-u6-k1]
+        canonical_id: math.grade3.arithmetic.multiply_no_carry
+        quiz_templates:
+          - "12 × 3 = （ ）"
+          - "213 × 2 = （ ）"
+      - kp_id: pep-m3-u6-k3
+        name: 多位数乘一位数的进位乘法
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u6-k2]
+        canonical_id: math.grade3.arithmetic.multiply_with_carry
+        quiz_templates:
+          - "18 × 4 = （ ）"
+          - "256 × 3 = （ ）"
+      - kp_id: pep-m3-u6-k4
+        name: 因数中间或末尾有0的乘法
+        type: procedure
+        difficulty: 4
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u6-k3]
+        canonical_id: math.grade3.arithmetic.multiply_with_zero
+        quiz_templates:
+          - "105 × 4 = （ ）"
+          - "250 × 3 = （ ）"
+  - id: pep-m3-u7
+    name: 长方形和正方形
+    order: 7
+    source_pages: 第79-92页
+    knowledge_points:
+      - kp_id: pep-m3-u7-k1
+        name: 认识四边形
+        type: concept
+        difficulty: 1
+        estimated_minutes: 12
+        canonical_id: math.grade3.geometry.quadrilateral
+        quiz_templates:
+          - "长方形有几条边？对边有什么特点？"
+      - kp_id: pep-m3-u7-k2
+        name: 周长的认识
+        type: concept
+        difficulty: 2
+        estimated_minutes: 15
+        prerequisite_ids: [pep-m3-u7-k1]
+        canonical_id: math.grade3.geometry.perimeter
+        quiz_templates:
+          - "什么是周长？怎样测量一个图形的周长？"
+      - kp_id: pep-m3-u7-k3
+        name: 长方形和正方形的周长
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u7-k2]
+        canonical_id: math.grade3.geometry.rect_square_perimeter
+        quiz_templates:
+          - "长方形长8厘米、宽5厘米，周长是多少？"
+          - "正方形边长6厘米，周长是多少？"
+  - id: pep-m3-u8
+    name: 分数的初步认识
+    order: 8
+    source_pages: 第93-108页
+    knowledge_points:
+      - kp_id: pep-m3-u8-k1
+        name: 认识几分之一
+        type: concept
+        difficulty: 2
+        estimated_minutes: 15
+        canonical_id: math.grade3.fraction.unit_fraction
+        quiz_templates:
+          - "把一个蛋糕平均分成4份，每份是这个蛋糕的几分之几？"
+      - kp_id: pep-m3-u8-k2
+        name: 认识几分之几
+        type: concept
+        difficulty: 3
+        estimated_minutes: 18
+        prerequisite_ids: [pep-m3-u8-k1]
+        canonical_id: math.grade3.fraction.proper_fraction
+        quiz_templates:
+          - "3/8 表示什么意思？"
+      - kp_id: pep-m3-u8-k3
+        name: 分数的简单比较
+        type: procedure
+        difficulty: 3
+        estimated_minutes: 18
+        prerequisite_ids: [pep-m3-u8-k2]
+        canonical_id: math.grade3.fraction.compare
+        quiz_templates:
+          - "1/4 和 1/6 谁更大？"
+          - "2/5 和 3/5 谁更大？"
+      - kp_id: pep-m3-u8-k4
+        name: 分数的简单加减法
+        type: procedure
+        difficulty: 4
+        estimated_minutes: 20
+        prerequisite_ids: [pep-m3-u8-k3]
+        canonical_id: math.grade3.fraction.add_sub
+        quiz_templates:
+          - "1/5 + 2/5 = （ ）"
+          - "4/7 - 1/7 = （ ）"

@@ -50,6 +50,7 @@ class PromptManager:
         # code rather than under agents/, so the pack and the tools it
         # describes are read and reviewed together.
         "mastery": "capabilities/mastery",
+        "k12": "capabilities/k12",
     }
 
     def __new__(cls) -> "PromptManager":

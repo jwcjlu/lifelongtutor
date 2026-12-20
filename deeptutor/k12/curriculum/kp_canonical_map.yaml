@@ -1,0 +1,29 @@
+canonical_kps:
+  - id: math.grade3.measurement.time_units
+    name: 认识秒
+    subject: math
+    grade_range: [3, 3]
+    category: measurement
+    textbook_kps:
+      - textbook: pep-math-g3-a
+        kp_id: pep-m3-u1-k1
+  - id: math.grade3.measurement.time_conversion
+    name: 时间单位换算
+    subject: math
+    grade_range: [2, 3]
+    category: measurement
+    prerequisite_of:
+      - math.grade4.measurement.speed
+    textbook_kps:
+      - textbook: pep-math-g3-a
+        kp_id: pep-m3-u1-k2
+      - textbook: bnu-math-g3-a
+        kp_id: bnu-m3-u4-k1
+  - id: math.grade3.measurement.elapsed_time
+    name: 经过时间的计算
+    subject: math
+    grade_range: [3, 3]
+    category: measurement
+    textbook_kps:
+      - textbook: pep-math-g3-a
+        kp_id: pep-m3-u1-k3
