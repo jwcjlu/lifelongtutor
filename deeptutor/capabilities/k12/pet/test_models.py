@@ -33,8 +33,9 @@ class TestStageThresholds:
 
     def test_max_level_fifty(self):
         """Mythic stage caps at level 50."""
+        assert stage_threshold(PetStage.MYTHIC) == 46
         with pytest.raises(KeyError):
-            stage_threshold("nonexistent")  # type: ignore
+            stage_threshold("nonexistent")
 
 
 class TestExperience:
