@@ -58,10 +58,12 @@ class K12LoopPipeline(MasteryLoopPipeline):
     prompt_assembler_class = K12PromptAssembler
 
     def _compose_enabled_tools(self, context):
-        """Exclude outline-only tools that don't belong in a K12 lesson turn."""
+        """Include mastery_build and mastery_revise for outline generation."""
         tools = super()._compose_enabled_tools(context)
-        # K12 lessons are always in study mode, not outline mode.
-        # master_build and master_revise are deferred behind load_tools.
+        # K12 lessons need mastery_build and mastery_revise for
+        # the mastery path outline (精通之路) workflow.
+        # The LLM uses these tools to build the knowledge tree
+        # automatically from textbook materials.
         return tools
 
     def _build_system_prompt(self, enabled_tools, context, *, include_tool_manifest=True):
