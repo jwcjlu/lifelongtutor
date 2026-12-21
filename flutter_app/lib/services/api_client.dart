@@ -51,7 +51,7 @@ class K12ApiClient {
   }
 
   Future<StudentProfile> getProfile() async {
-    final payload = await _getJson('/profile');
+    final payload = await _getJson('/k12/profile');
     return StudentProfile.fromJson(payload);
   }
 
