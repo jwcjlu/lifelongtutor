@@ -1,0 +1,26 @@
+{
+  "session_id": "angle_b_grade5_demo",
+  "board_style": "notebook",
+  "meta_style": "notebook",
+  "intro_from_problem": true,
+  "checkpoint_beats": [
+    {
+      "checkpoint_id": "cp_identify_triangle",
+      "status": "mastered",
+      "beats": 1,
+      "note": "三角形内角和已知，一句带过"
+    },
+    {
+      "checkpoint_id": "cp_parallel_corresponding",
+      "status": "taught",
+      "beats": 3,
+      "note": "平行线同位角/内错角 — 用 explanation_fragments 展开"
+    },
+    {
+      "checkpoint_id": "cp_find_angle_b",
+      "status": "mastered",
+      "beats": 2,
+      "note": "代入求 ∠B，短 beat"
+    }
+  ]
+}

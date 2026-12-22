@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "turn.schema.json",
+  "title": "Socratic Turn",
+  "type": "object",
+  "required": ["action", "prompt", "accepts_text"],
+  "properties": {
+    "action": {
+      "$ref": "#/definitions/action"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/choice"
+      }
+    },
+    "accepts_text": {
+      "type": "boolean"
+    },
+    "figure": {
+      "$ref": "figure.schema.json",
+      "description": "Visual for this turn (JSON source of truth; Agent also renders for chat)"
+    },
+    "teaching": {
+      "type": "object",
+      "required": ["checkpoint_id", "text"],
+      "properties": {
+        "checkpoint_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "figure": {
+          "$ref": "figure.schema.json"
+        }
+      },
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "choice_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnosis_delta": {
+      "type": "object",
+      "required": ["tags"],
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/diagnosis_tag"
+          }
+        },
+        "checkpoint_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkpoint_updates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/checkpoint_update"
+      }
+    },
+    "next_action": {
+      "$ref": "#/definitions/action"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "action": {
+      "type": "string",
+      "enum": ["probe", "hint", "explain", "check", "summarize"]
+    },
+    "diagnosis_tag": {
+      "type": "string",
+      "enum": [
+        "mastered",
+        "taught",
+        "needs_clarification",
+        "conflict",
+        "missed_condition",
+        "wrong_formula",
+        "endpoint_error",
+        "unit_error",
+        "idk",
+        "other_misconception"
+      ]
+    },
+    "misconception_id": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "enum": [
+            "missed_condition",
+            "wrong_formula",
+            "endpoint_error",
+            "unit_error",
+            "idk",
+            "other_misconception"
+          ]
+        }
+      ]
+    },
+    "choice": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "misconception_id": {
+          "$ref": "#/definitions/misconception_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkpoint_update": {
+      "type": "object",
+      "required": ["id", "status"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "active", "mastered", "taught"]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

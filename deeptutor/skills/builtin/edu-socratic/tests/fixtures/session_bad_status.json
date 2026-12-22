@@ -1,0 +1,28 @@
+{
+  "id": "sess_triangle_demo",
+  "subject": "math",
+  "status": "paused",
+  "max_turns": 12,
+  "problem": {
+    "text": "直角三角形 ABC，∠C=90°，AC=3，BC=4，CD 为斜边中线，求 CD。",
+    "grade_band": "junior",
+    "answer": "2.5"
+  },
+  "checkpoints": [
+    {
+      "id": "cp_hypotenuse",
+      "label": "先求斜边 AB",
+      "status": "active"
+    }
+  ],
+  "diagnosis": {
+    "active": [],
+    "history": []
+  },
+  "validators": {
+    "status": "skipped",
+    "reason": "not_run_yet"
+  },
+  "turns": [],
+  "outcome": null
+}

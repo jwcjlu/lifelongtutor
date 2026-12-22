@@ -1,0 +1,206 @@
+{
+  "id": "sess_math_triangle_example",
+  "subject": "math",
+  "meta": {
+    "board_style": "whiteboard"
+  },
+  "status": "completed",
+  "max_turns": 12,
+  "problem": {
+    "text": "直角三角形 ABC，∠C=90°，AC=3，BC=4，CD 为斜边 AB 上的中线，求 CD 的长。",
+    "answer": "2.5",
+    "grade_band": "junior",
+    "figure": {
+      "id": "fig_triangle",
+      "kind": "geometry",
+      "caption": "直角△ABC，∠C=90°，AC=3，BC=4，M 为斜边中点时 CD 即中线",
+      "elements": [
+        { "type": "point", "id": "A", "label": "A" },
+        { "type": "point", "id": "B", "label": "B" },
+        { "type": "point", "id": "C", "label": "C" },
+        { "type": "point", "id": "D", "label": "D" },
+        { "type": "segment", "id": "AC", "from": "A", "to": "C" },
+        { "type": "segment", "id": "BC", "from": "B", "to": "C" },
+        { "type": "segment", "id": "AB", "from": "A", "to": "B" },
+        { "type": "segment", "id": "CD", "from": "C", "to": "D" },
+        { "type": "angle", "id": "ang_C", "at": "C", "rays": ["CA", "CB"], "label": "90°" },
+        { "type": "label", "id": "len_AC", "text": "3", "at": "AC" },
+        { "type": "label", "id": "len_BC", "text": "4", "at": "BC" }
+      ]
+    }
+  },
+  "checkpoints": [
+    { "id": "cp_hypotenuse", "label": "用勾股定理求斜边 AB", "status": "mastered" },
+    { "id": "cp_median_def", "label": "认出 CD 是斜边 AB 上的中线", "status": "mastered" },
+    { "id": "cp_median_theorem", "label": "斜边中线等于斜边的一半", "status": "mastered" }
+  ],
+  "diagnosis": {
+    "active": [],
+    "history": [
+      {
+        "turn_index": 0,
+        "tags": ["missed_condition", "conflict"],
+        "note": "选项选了 AB=7（endpoint_error），但文本说明是没注意直角直接相加；以文本为准。"
+      },
+      { "turn_index": 1, "tags": ["needs_clarification"] },
+      { "turn_index": 2, "tags": ["missed_condition"], "note": "澄清：想用勾股定理，但分不清斜边。" },
+      { "turn_index": 3, "tags": ["mastered"] },
+      { "turn_index": 4, "tags": ["mastered"] },
+      { "turn_index": 5, "tags": ["mastered"] }
+    ]
+  },
+  "validators": {
+    "status": "used"
+  },
+  "turns": [
+    {
+      "action": "probe",
+      "prompt": "先看斜边 AB。你觉得 AB 的长度是多少？",
+      "accepts_text": true,
+      "figure": {
+        "kind": "geometry",
+        "base": "problem",
+        "caption": "高亮斜边 AB：直角所对的那条边",
+        "highlight": ["AB", "ang_C"],
+        "elements": [
+          { "type": "segment", "id": "AB", "from": "A", "to": "B" },
+          { "type": "angle", "id": "ang_C", "at": "C", "rays": ["CA", "CB"], "label": "90°" }
+        ]
+      },
+      "choices": [
+        { "id": "c1", "label": "AB = 5", "misconception_id": null },
+        { "id": "c2", "label": "AB = 7（两条直角边相加）", "misconception_id": "endpoint_error" },
+        { "id": "c3", "label": "我不会", "misconception_id": "idk" }
+      ],
+      "response": {
+        "choice_id": "c2",
+        "text": "我没注意是直角三角形，直接把 3 和 4 加起来了"
+      },
+      "diagnosis_delta": {
+        "tags": ["missed_condition", "conflict"],
+        "checkpoint_id": "cp_hypotenuse",
+        "note": "选项暗示 endpoint_error，文本显示漏看直角条件；以文本为准。"
+      },
+      "next_action": "hint"
+    },
+    {
+      "action": "hint",
+      "prompt": "题目里有 ∠C=90°。直角三角形三边之间有什么关系？",
+      "accepts_text": true,
+      "figure": {
+        "kind": "geometry",
+        "base": "problem",
+        "caption": "焦点在直角 ∠C 与斜边 AB；直角边仅作参照",
+        "highlight": ["ang_C", "AB"],
+        "notes": { "dim": ["AC", "BC", "len_AC", "len_BC"] },
+        "elements": [
+          { "type": "angle", "id": "ang_C", "at": "C", "rays": ["CA", "CB"], "label": "90°" },
+          { "type": "segment", "id": "AB", "from": "A", "to": "B" }
+        ]
+      },
+      "response": { "text": "嗯…好像是那个…" },
+      "diagnosis_delta": {
+        "tags": ["needs_clarification"],
+        "checkpoint_id": "cp_hypotenuse"
+      }
+    },
+    {
+      "action": "probe",
+      "prompt": "你说的「那个」具体指什么？是某个定理，还是不确定哪条边是斜边？",
+      "accepts_text": true,
+      "checkpoint_updates": [],
+      "response": { "text": "是勾股定理，但我不确定哪条是斜边" },
+      "diagnosis_delta": {
+        "tags": ["missed_condition"],
+        "checkpoint_id": "cp_hypotenuse",
+        "note": "澄清后确认：知道勾股定理，缺少对斜边的识别。"
+      },
+      "next_action": "hint"
+    },
+    {
+      "action": "hint",
+      "prompt": "斜边是直角所对的边。∠C 是直角，所以斜边是哪条？用勾股定理算一下它的长度。",
+      "accepts_text": true,
+      "figure": {
+        "kind": "geometry",
+        "base": "problem",
+        "caption": "勾股：AB 为斜边，直角边 AC=3、BC=4",
+        "highlight": ["AB", "len_AC", "len_BC", "ang_C"],
+        "elements": [
+          { "type": "segment", "id": "AB", "from": "A", "to": "B" },
+          { "type": "label", "id": "len_AC", "text": "3", "at": "AC" },
+          { "type": "label", "id": "len_BC", "text": "4", "at": "BC" },
+          { "type": "angle", "id": "ang_C", "at": "C", "rays": ["CA", "CB"], "label": "90°" }
+        ]
+      },
+      "response": { "text": "斜边是 AB，AB 的平方 = 9 + 16 = 25，所以 AB = 5" },
+      "diagnosis_delta": {
+        "tags": ["mastered"],
+        "checkpoint_id": "cp_hypotenuse"
+      },
+      "checkpoint_updates": [
+        { "id": "cp_hypotenuse", "status": "mastered" },
+        { "id": "cp_median_def", "status": "active" }
+      ],
+      "next_action": "probe"
+    },
+    {
+      "action": "probe",
+      "prompt": "CD 是 AB 上的中线。直角三角形斜边上的中线和斜边有什么关系？",
+      "accepts_text": true,
+      "figure": {
+        "id": "fig_median_focus",
+        "kind": "geometry",
+        "base": "problem",
+        "caption": "D 为 AB 中点，CD 为斜边中线",
+        "highlight": ["CD", "D", "AB"],
+        "notes": { "dim": ["AC", "BC"] },
+        "elements": [
+          { "type": "segment", "id": "AB", "from": "A", "to": "B" },
+          { "type": "segment", "id": "CD", "from": "C", "to": "D" },
+          { "type": "point", "id": "D", "label": "D" }
+        ]
+      },
+      "response": { "text": "斜边中线等于斜边的一半，所以 CD = AB/2" },
+      "diagnosis_delta": {
+        "tags": ["mastered"],
+        "checkpoint_id": "cp_median_theorem"
+      },
+      "checkpoint_updates": [
+        { "id": "cp_median_def", "status": "mastered" },
+        { "id": "cp_median_theorem", "status": "mastered" }
+      ],
+      "next_action": "check"
+    },
+    {
+      "action": "check",
+      "prompt": "最后，CD 的长度是多少？",
+      "accepts_text": true,
+      "response": { "text": "5/2，也就是 2.5" },
+      "diagnosis_delta": {
+        "tags": ["mastered"],
+        "note": "math_check: expected 2.5, actual 5/2, ok."
+      }
+    }
+  ],
+  "outcome": {
+    "final_correct": true,
+    "scaffold_counts": { "probe": 3, "hint": 2, "explain": 0, "check": 1, "summarize": 0 },
+    "explanation_fragments": [
+      {
+        "checkpoint_id": "cp_hypotenuse",
+        "text": "先抓住条件 ∠C=90°：AB 是直角所对的斜边，不能把两条直角边直接相加。由勾股定理 AB² = AC² + BC² = 3² + 4² = 25，所以 AB = 5。",
+        "figure": {
+          "kind": "geometry",
+          "base": "problem",
+          "caption": "讲解：直角对斜边 AB=5",
+          "highlight": ["AB", "ang_C"]
+        }
+      },
+      {
+        "checkpoint_id": "cp_median_theorem",
+        "text": "斜边中线等于斜边的一半，CD = AB/2 = 2.5。"
+      }
+    ]
+  }
+}

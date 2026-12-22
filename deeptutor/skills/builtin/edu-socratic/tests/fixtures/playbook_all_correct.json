@@ -1,0 +1,52 @@
+{
+  "id": "sess_pb_all_correct",
+  "subject": "math",
+  "status": "completed",
+  "max_turns": 12,
+  "problem": { "text": "直角三角形 ABC，∠C=90°，AC=3，BC=4，CD 为斜边 AB 上的中线，求 CD。", "answer": "2.5", "grade_band": "junior" },
+  "checkpoints": [
+    { "id": "cp_hypotenuse", "label": "用勾股定理求斜边 AB", "status": "mastered" },
+    { "id": "cp_median_theorem", "label": "斜边中线等于斜边的一半", "status": "mastered" }
+  ],
+  "diagnosis": {
+    "active": [],
+    "history": [
+      { "turn_index": 0, "tags": ["mastered"] },
+      { "turn_index": 1, "tags": ["mastered"] },
+      { "turn_index": 2, "tags": ["mastered"] }
+    ]
+  },
+  "validators": { "status": "used" },
+  "turns": [
+    {
+      "action": "probe", "prompt": "斜边 AB 的长度是多少？", "accepts_text": true,
+      "response": { "text": "AB² = 9 + 16，所以 AB = 5" },
+      "diagnosis_delta": { "tags": ["mastered"], "checkpoint_id": "cp_hypotenuse" },
+      "checkpoint_updates": [
+        { "id": "cp_hypotenuse", "status": "mastered" },
+        { "id": "cp_median_theorem", "status": "active" }
+      ],
+      "next_action": "probe"
+    },
+    {
+      "action": "probe", "prompt": "CD 是斜边上的中线，它和斜边有什么关系？", "accepts_text": true,
+      "response": { "text": "等于斜边的一半" },
+      "diagnosis_delta": { "tags": ["mastered"], "checkpoint_id": "cp_median_theorem" },
+      "checkpoint_updates": [ { "id": "cp_median_theorem", "status": "mastered" } ],
+      "next_action": "check"
+    },
+    {
+      "action": "check", "prompt": "CD 的长度是多少？", "accepts_text": true,
+      "response": { "text": "2.5" },
+      "diagnosis_delta": { "tags": ["mastered"], "note": "math_check: expected 2.5, actual 2.5, ok." }
+    }
+  ],
+  "outcome": {
+    "final_correct": true,
+    "scaffold_counts": { "probe": 2, "hint": 0, "explain": 0, "check": 1, "summarize": 0 },
+    "explanation_fragments": [
+      { "checkpoint_id": "cp_hypotenuse", "text": "AB = 5。" },
+      { "checkpoint_id": "cp_median_theorem", "text": "CD = AB/2 = 2.5。" }
+    ]
+  }
+}

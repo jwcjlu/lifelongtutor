@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "session.schema.json",
+  "title": "Socratic Session",
+  "type": "object",
+  "required": [
+    "id",
+    "subject",
+    "status",
+    "problem",
+    "checkpoints",
+    "diagnosis",
+    "validators",
+    "turns",
+    "outcome"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "completed", "capped"]
+    },
+    "max_turns": {
+      "type": "integer",
+      "default": 12,
+      "minimum": 1
+    },
+    "problem": {
+      "$ref": "#/definitions/problem"
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/checkpoint"
+      }
+    },
+    "diagnosis": {
+      "$ref": "#/definitions/diagnosis"
+    },
+    "validators": {
+      "$ref": "#/definitions/validators"
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "$ref": "turn.schema.json"
+      }
+    },
+    "outcome": {
+      "$ref": "#/definitions/outcome"
+    },
+    "meta": {
+      "$ref": "#/definitions/meta"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "problem": {
+      "type": "object",
+      "required": ["text", "answer"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "grade_band": {
+          "type": "string"
+        },
+        "image_note": {
+          "type": "string"
+        },
+        "figure": {
+          "$ref": "figure.schema.json",
+          "description": "Optional base figure for the problem; turns may set figure.base=problem"
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": ["id", "label", "status"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "active", "mastered", "taught"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnosis_tag": {
+      "type": "string",
+      "enum": [
+        "mastered",
+        "taught",
+        "needs_clarification",
+        "conflict",
+        "missed_condition",
+        "wrong_formula",
+        "endpoint_error",
+        "unit_error",
+        "idk",
+        "other_misconception"
+      ]
+    },
+    "diagnosis": {
+      "type": "object",
+      "required": ["active", "history"],
+      "properties": {
+        "active": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/diagnosis_tag"
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/diagnosis_history_entry"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnosis_history_entry": {
+      "type": "object",
+      "required": ["turn_index", "tags"],
+      "properties": {
+        "turn_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/diagnosis_tag"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "validators": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["used", "skipped"]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outcome": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["final_correct", "scaffold_counts", "explanation_fragments"],
+          "properties": {
+            "final_correct": {
+              "type": "boolean"
+            },
+            "scaffold_counts": {
+              "type": "object"
+            },
+            "explanation_fragments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/explanation_fragment"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "board_style": {
+          "type": "string",
+          "enum": ["chalk", "lab", "whiteboard", "notebook"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "explanation_fragment": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "checkpoint_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "figure": {
+          "$ref": "figure.schema.json"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

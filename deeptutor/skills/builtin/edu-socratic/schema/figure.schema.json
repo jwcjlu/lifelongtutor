@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "figure.schema.json",
+  "title": "Visual Guide Figure (subject-agnostic)",
+  "description": "Structured visual for a turn/problem/fragment. JSON is source of truth; Agent also renders SVG/ASCII for chat. Element `type` vocabulary is open — plugins add concrete types.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable id for reuse across turns"
+    },
+    "kind": {
+      "type": "string",
+      "description": "Coarse visual family hint for renderers",
+      "enum": [
+        "geometry",
+        "number_line",
+        "axes",
+        "bar",
+        "flow",
+        "set",
+        "table",
+        "sketch",
+        "image",
+        "other"
+      ]
+    },
+    "caption": {
+      "type": "string",
+      "description": "Human-readable focus of this visual (always useful as fallback)"
+    },
+    "base": {
+      "type": "string",
+      "description": "Inherit from problem.figure when \"problem\", or from another figure id; omit for standalone"
+    },
+    "elements": {
+      "type": "array",
+      "description": "Declarative drawing primitives; unknown types must still expose enough for caption/highlight fallback",
+      "items": {
+        "$ref": "#/definitions/element"
+      }
+    },
+    "highlight": {
+      "type": "array",
+      "description": "What this turn focuses on — element ids or typed refs like angle:A",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional renderer hint (e.g. camera, scale)"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "element": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Open vocabulary: point, segment, angle, axes, curve, bar, arrow, region, label, sketch, image_ref, ..."
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

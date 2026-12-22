@@ -85,5 +85,8 @@ def test_list_teacher_presets(client: TestClient):
     assert response.status_code == 200
     presets = response.json()["presets"]
     ids = [item["id"] for item in presets]
-    assert "teacher-li" in ids
-    assert all("math" in item["subjects"] for item in presets)
+    # The teacher list is DeepTutor's own persona list (the same personas the
+    # Web UI shows) — built-in personas plus any user-authored ones.
+    assert {"peer", "teacher", "research-assistant"} & set(ids)
+    assert all(item["id"] == item["name"] for item in presets)
+    assert all(isinstance(item.get("description", ""), str) for item in presets)

@@ -1,0 +1,51 @@
+{
+  "id": "sess_pb_capped",
+  "subject": "math",
+  "status": "capped",
+  "max_turns": 4,
+  "problem": { "text": "直角三角形 ABC，∠C=90°，AC=3，BC=4，CD 为斜边 AB 上的中线，求 CD。", "answer": "2.5", "grade_band": "junior" },
+  "checkpoints": [
+    { "id": "cp_hypotenuse", "label": "用勾股定理求斜边 AB", "status": "active" },
+    { "id": "cp_median_theorem", "label": "斜边中线等于斜边的一半", "status": "pending" }
+  ],
+  "diagnosis": {
+    "active": ["idk"],
+    "history": [
+      { "turn_index": 0, "tags": ["idk"] },
+      { "turn_index": 1, "tags": ["idk"] },
+      { "turn_index": 2, "tags": ["idk"] }
+    ]
+  },
+  "validators": { "status": "skipped", "reason": "sympy_not_installed" },
+  "turns": [
+    {
+      "action": "probe", "prompt": "斜边 AB 的长度是多少？", "accepts_text": true,
+      "response": { "text": "不会" },
+      "diagnosis_delta": { "tags": ["idk"], "checkpoint_id": "cp_hypotenuse" },
+      "next_action": "hint"
+    },
+    {
+      "action": "hint", "prompt": "∠C=90°，三边满足什么关系？", "accepts_text": true,
+      "response": { "text": "不知道" },
+      "diagnosis_delta": { "tags": ["idk"], "checkpoint_id": "cp_hypotenuse" },
+      "next_action": "explain"
+    },
+    {
+      "action": "explain", "prompt": "直角三角形满足勾股定理：AB² = AC² + BC²。", "accepts_text": true,
+      "response": { "text": "还是不懂" },
+      "diagnosis_delta": { "tags": ["idk"], "checkpoint_id": "cp_hypotenuse" },
+      "next_action": "summarize"
+    },
+    {
+      "action": "summarize", "prompt": "今天我们到此为止：AB² = 3² + 4² = 25，AB = 5；斜边中线 CD = AB/2 = 2.5。", "accepts_text": false
+    }
+  ],
+  "outcome": {
+    "final_correct": false,
+    "scaffold_counts": { "probe": 1, "hint": 1, "explain": 1, "check": 0, "summarize": 1 },
+    "explanation_fragments": [
+      { "checkpoint_id": "cp_hypotenuse", "text": "∠C=90° 时 AB 是斜边，AB² = AC² + BC² = 25，AB = 5。" },
+      { "checkpoint_id": "cp_median_theorem", "text": "斜边中线 CD = AB/2 = 2.5。" }
+    ]
+  }
+}

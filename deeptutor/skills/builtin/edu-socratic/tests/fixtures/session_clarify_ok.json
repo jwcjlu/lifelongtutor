@@ -1,0 +1,48 @@
+{
+  "id": "sess_triangle_demo",
+  "subject": "math",
+  "status": "active",
+  "max_turns": 12,
+  "problem": {
+    "text": "直角三角形 ABC，∠C=90°，AC=3，BC=4，CD 为斜边中线，求 CD。",
+    "grade_band": "junior",
+    "answer": "2.5"
+  },
+  "checkpoints": [
+    {
+      "id": "cp_hypotenuse",
+      "label": "先求斜边 AB",
+      "status": "active"
+    }
+  ],
+  "diagnosis": {
+    "active": [],
+    "history": []
+  },
+  "validators": {
+    "status": "skipped",
+    "reason": "not_run_yet"
+  },
+  "turns": [
+    {
+      "action": "probe",
+      "prompt": "你认为斜边 AB 是多少？",
+      "accepts_text": true,
+      "response": {
+        "text": "不太明白题目"
+      },
+      "diagnosis_delta": {
+        "tags": [
+          "needs_clarification"
+        ],
+        "checkpoint_id": "cp_hypotenuse"
+      }
+    },
+    {
+      "action": "probe",
+      "prompt": "哪一部分不清楚？是图形还是条件？",
+      "accepts_text": true
+    }
+  ],
+  "outcome": null
+}

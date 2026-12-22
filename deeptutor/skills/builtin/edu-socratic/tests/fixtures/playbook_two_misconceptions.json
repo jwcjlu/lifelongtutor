@@ -1,0 +1,66 @@
+{
+  "id": "sess_pb_two_misconceptions",
+  "subject": "math",
+  "status": "completed",
+  "max_turns": 12,
+  "problem": { "text": "直角三角形 ABC，∠C=90°，AC=3，BC=4，CD 为斜边 AB 上的中线，求 CD。", "answer": "2.5", "grade_band": "junior" },
+  "checkpoints": [
+    { "id": "cp_hypotenuse", "label": "用勾股定理求斜边 AB", "status": "mastered" },
+    { "id": "cp_median_theorem", "label": "斜边中线等于斜边的一半", "status": "taught" }
+  ],
+  "diagnosis": {
+    "active": [],
+    "history": [
+      { "turn_index": 0, "tags": ["missed_condition"] },
+      { "turn_index": 1, "tags": ["mastered"] },
+      { "turn_index": 2, "tags": ["wrong_formula"] },
+      { "turn_index": 3, "tags": ["taught"] },
+      { "turn_index": 4, "tags": ["mastered"] }
+    ]
+  },
+  "validators": { "status": "used" },
+  "turns": [
+    {
+      "action": "probe", "prompt": "斜边 AB 的长度是多少？", "accepts_text": true,
+      "response": { "text": "3+4=7，我没看直角" },
+      "diagnosis_delta": { "tags": ["missed_condition"], "checkpoint_id": "cp_hypotenuse" },
+      "next_action": "hint"
+    },
+    {
+      "action": "hint", "prompt": "注意 ∠C=90°，直角三角形三边有什么关系？", "accepts_text": true,
+      "response": { "text": "勾股定理，AB = 5" },
+      "diagnosis_delta": { "tags": ["mastered"], "checkpoint_id": "cp_hypotenuse" },
+      "checkpoint_updates": [
+        { "id": "cp_hypotenuse", "status": "mastered" },
+        { "id": "cp_median_theorem", "status": "active" }
+      ],
+      "next_action": "probe"
+    },
+    {
+      "action": "probe", "prompt": "CD 是斜边上的中线，CD 等于多少？", "accepts_text": true,
+      "response": { "text": "CD = AB × 2 = 10" },
+      "diagnosis_delta": { "tags": ["wrong_formula"], "checkpoint_id": "cp_median_theorem" },
+      "next_action": "explain"
+    },
+    {
+      "action": "explain", "prompt": "直角三角形斜边上的中线等于斜边的一半，即 CD = AB/2。", "accepts_text": true,
+      "response": { "text": "哦，那 CD = 2.5" },
+      "diagnosis_delta": { "tags": ["taught"], "checkpoint_id": "cp_median_theorem" },
+      "checkpoint_updates": [ { "id": "cp_median_theorem", "status": "taught" } ],
+      "next_action": "check"
+    },
+    {
+      "action": "check", "prompt": "最后，CD 的长度是多少？", "accepts_text": true,
+      "response": { "text": "2.5" },
+      "diagnosis_delta": { "tags": ["mastered"], "note": "math_check: expected 2.5, actual 2.5, ok." }
+    }
+  ],
+  "outcome": {
+    "final_correct": true,
+    "scaffold_counts": { "probe": 2, "hint": 1, "explain": 1, "check": 1, "summarize": 0 },
+    "explanation_fragments": [
+      { "checkpoint_id": "cp_hypotenuse", "text": "条件 ∠C=90° 说明 AB 是斜边，由勾股定理 AB² = 3² + 4² = 25，AB = 5，不能直接相加。" },
+      { "checkpoint_id": "cp_median_theorem", "text": "斜边中线等于斜边的一半，CD = AB/2 = 2.5，而不是乘 2。" }
+    ]
+  }
+}
