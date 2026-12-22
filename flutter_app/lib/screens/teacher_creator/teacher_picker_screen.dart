@@ -19,12 +19,6 @@ class TeacherPickerScreen extends StatefulWidget {
 }
 
 class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
-  static const _fallback = [
-    TeacherPersona(id: 'teacher_li', name: '李老师', description: '鼓励型'),
-    TeacherPersona(id: 'teacher_wang', name: '王老师', description: '温和型'),
-    TeacherPersona(id: 'teacher_robot', name: '机器人伙伴', description: '活力型'),
-    TeacherPersona(id: 'teacher_captain', name: '科学队长', description: '幽默型'),
-  ];
   static const _styles = ['鼓励型', '幽默型', '温和型', '活力型'];
   static const _ways = ['故事化', '举例讲解', '画图讲解', '逐步推导'];
   static const _colors = [
@@ -49,14 +43,9 @@ class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
   }
 
   List<TeacherPersona> _teachers(List<TeacherPersona> loaded) {
-    if (loaded.length >= 4) {
-      return loaded.take(4).toList();
-    }
-    final names = loaded.map((item) => item.name).toSet();
-    return [
-      ...loaded,
-      ..._fallback.where((item) => !names.contains(item.name)),
-    ].take(4).toList();
+    // The list is DeepTutor's own personas (admin presets + user-authored);
+    // show them all — no hardcoded K12 teachers.
+    return loaded;
   }
 
   @override

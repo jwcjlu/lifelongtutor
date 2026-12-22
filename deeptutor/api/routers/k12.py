@@ -277,20 +277,49 @@ async def list_k12_persona_presets(
     grade: int | None = None,
     subject: str | None = None,
 ) -> dict[str, list[dict[str, object]]]:
-    presets = []
-    for persona in list_teacher_presets(grade=grade, subject=subject):
-        presets.append(
-            {
-                "id": persona.id,
-                "name": persona.name,
-                "description": persona.description,
-                "subjects": list(persona.subjects),
-                "grade_range": list(persona.grade_range),
-                "tone": persona.style.tone,
-                "voice_id": persona.voice.voice_id,
-                "avatar_preset": persona.avatar.preset_id,
-            }
-        )
+    """The teachers the student can pick from.
+
+    This is DeepTutor's own persona list (``/api/personas``) — the same
+    personas the Web UI's picker shows: admin presets plus the user's own,
+    created in the Web UI. There is no separate K12 teacher list; the persona
+    name is the id, so picking one sets the turn's ``persona`` and DeepTutor's
+    persona engine supplies the prompt (``load_visible_for_context``).
+    """
+    presets: list[dict[str, object]] = []
+    try:
+        from deeptutor.services.persona import get_persona_service
+
+        from deeptutor.api.routers.personas import _persona_presets
+
+        service = get_persona_service()
+        own = [info.to_dict() for info in service.list_personas()]
+        own_names = {str(item["name"]) for item in own}
+        merged = list(own)
+        preset_service = _persona_presets(service)
+        if preset_service is not None:
+            for preset in preset_service.list_personas():
+                if preset.name in own_names:
+                    continue
+                entry = preset.to_dict()
+                entry.update({"source": "admin", "read_only": True})
+                merged.append(entry)
+        for persona in merged:
+            presets.append(
+                {
+                    "id": str(persona["name"]),
+                    "name": str(persona["name"]),
+                    "description": str(persona.get("description") or ""),
+                    "subjects": [],
+                    "grade_range": [1, 6],
+                    "tone": "",
+                    "voice_id": "",
+                    "avatar_preset": "",
+                    "source": str(persona.get("source") or "user"),
+                    "read_only": bool(persona.get("read_only")),
+                }
+            )
+    except Exception:
+        pass
     return {"presets": presets}
 
 
