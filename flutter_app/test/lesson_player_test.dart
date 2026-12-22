@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:k12_student/models/stream_event.dart';
+import 'package:k12_student/models/textbook.dart';
 import 'package:k12_student/screens/lesson_player/lesson_player_screen.dart';
 import 'package:k12_student/widgets/teacher_markdown.dart';
 
@@ -252,6 +253,57 @@ void main() {
     expect(find.text('按住说话'), findsOneWidget);
     expect(find.text('也可以打字提问哦'), findsOneWidget);
 
+    await events.close();
+  });
+
+  testWidgets('lesson player shows the ask hint as the composer placeholder',
+      (tester) async {
+    final events = StreamController<TurnServerEvent>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LessonPlayerScreen(
+          teacherName: '李老师',
+          events: events.stream,
+          onSend: (_) {},
+          askHint: '小数点和整数部分有什么不同？',
+        ),
+      ),
+    );
+    expect(find.text('小数点和整数部分有什么不同？'), findsOneWidget);
+    await events.close();
+  });
+
+  testWidgets('lesson player shows the outline with status and mastery ring',
+      (tester) async {
+    final events = StreamController<TurnServerEvent>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LessonPlayerScreen(
+          teacherName: '李老师',
+          events: events.stream,
+          onSend: (_) {},
+          outline: const [
+            TextbookModule(
+              id: 'm1',
+              name: '小数运算',
+              order: 1,
+              knowledgePoints: [
+                KnowledgePointSummary(
+                    id: 'k1', name: '小数的意义', status: 'mastered'),
+                KnowledgePointSummary(
+                    id: 'k2', name: '小数加减法', status: 'new'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('大纲'), findsOneWidget);
+    // Module counter + panel counter both show 1/2
+    expect(find.text('1/2'), findsNWidgets(2));
+    expect(find.text('小数的意义'), findsOneWidget);
+    expect(find.text('小数加减法'), findsOneWidget);
+    expect(find.text('下一个'), findsOneWidget); // current point badge
     await events.close();
   });
 }

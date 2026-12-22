@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../models/quiz_card.dart';
 import '../../models/stream_event.dart';
 import '../../models/textbook.dart';
+import '../../widgets/level_up_celebration.dart';
+import '../../widgets/progress_ring.dart';
 import '../../widgets/teacher_markdown.dart';
 import 'quiz_feedback_screen.dart';
 
@@ -26,6 +28,7 @@ class LessonPlayerScreen extends StatefulWidget {
     this.lessonTitle = '本节课',
     this.unitLabel = '',
     this.outline = const [],
+    this.askHint = '',
   });
 
   final String teacherName;
@@ -38,6 +41,10 @@ class LessonPlayerScreen extends StatefulWidget {
 
   /// Mastery-path modules for the left outline sidebar (Web 精通之路 layout).
   final List<TextbookModule> outline;
+
+  /// A question the tutor suggests asking here; fills the composer
+  /// placeholder. Empty for none.
+  final String askHint;
 
   @override
   State<LessonPlayerScreen> createState() => _LessonPlayerScreenState();
@@ -55,10 +62,52 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   GradeResult? _grade;
   bool _startNewTeacherBubble = false;
 
+  /// Knowledge points mastered as of the last outline refresh — diffed on
+  /// `didUpdateWidget` to fire the celebration exactly once per point.
+  Map<String, String> _outlineStatus = {};
+  int _celebrationTick = 0;
+  String? _celebratingPointId;
+
   @override
   void initState() {
     super.initState();
     _subscription = widget.events.listen(_onEvent);
+    _outlineStatus = _statusMap(widget.outline);
+  }
+
+  @override
+  void didUpdateWidget(LessonPlayerScreen old) {
+    super.didUpdateWidget(old);
+    final next = _statusMap(widget.outline);
+    for (final entry in next.entries) {
+      if (entry.value == 'mastered' && _outlineStatus[entry.key] != 'mastered') {
+        _celebrate(entry.key);
+        break;
+      }
+    }
+    _outlineStatus = next;
+  }
+
+  static Map<String, String> _statusMap(List<TextbookModule> modules) {
+    final result = <String, String>{};
+    for (final module in modules) {
+      for (final kp in module.knowledgePoints) {
+        result[kp.id] = kp.status;
+      }
+    }
+    return result;
+  }
+
+  void _celebrate(String pointId) {
+    setState(() {
+      _celebrationTick++;
+      _celebratingPointId = pointId;
+    });
+    Future.delayed(const Duration(milliseconds: 3300), () {
+      if (mounted && _celebratingPointId == pointId) {
+        setState(() => _celebratingPointId = null);
+      }
+    });
   }
 
   @override
@@ -222,18 +271,26 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     );
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8F0),
-      body: SafeArea(
-        child: widget.outline.isEmpty
-            ? lesson
-            : Row(
-                children: [
-                  if (_outlineOpen) ...[
-                    SizedBox(width: 260, child: _outlinePanel()),
-                      const VerticalDivider(width: 1, color: Color(0xFFEADFD0)),
-                  ],
-                  Expanded(child: lesson),
-                ],
-              ),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: widget.outline.isEmpty
+                ? lesson
+                : Row(
+                    children: [
+                      if (_outlineOpen) ...[
+                        SizedBox(width: 260, child: _outlinePanel()),
+                        const VerticalDivider(width: 1, color: Color(0xFFEADFD0)),
+                      ],
+                      Expanded(child: lesson),
+                    ],
+                  ),
+          ),
+          if (_celebratingPointId != null)
+            Positioned.fill(
+              child: LevelUpCelebration(key: ValueKey(_celebrationTick)),
+            ),
+        ],
       ),
     );
   }
@@ -506,10 +563,32 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               ],
             ),
           ),
+          if (_completionRatio() != null) ...[
+            ProgressRing(value: _completionRatio()!, size: 30, stroke: 2),
+            const SizedBox(width: 8),
+          ],
           const Icon(Icons.volume_up_outlined, color: _blue),
         ],
       ),
     );
+  }
+
+  /// Mastered/total across the outline, or null when there is no outline.
+  double? _completionRatio() {
+    if (widget.outline.isEmpty) {
+      return null;
+    }
+    var total = 0;
+    var mastered = 0;
+    for (final module in widget.outline) {
+      for (final kp in module.knowledgePoints) {
+        total++;
+        if (kp.status == 'mastered') {
+          mastered++;
+        }
+      }
+    }
+    return total == 0 ? 0 : mastered / total;
   }
 
   /// Name of the current knowledge point (the mastery-path breadcrumb).
@@ -760,7 +839,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   maxLines: 4,
                   textInputAction: TextInputAction.send,
                   decoration: InputDecoration(
-                    hintText: '跟老师说…',
+                    hintText: widget.askHint.isNotEmpty ? widget.askHint : '跟老师说…',
                     isDense: true,
                     filled: true,
                     fillColor: const Color(0xFFF6F2EC),

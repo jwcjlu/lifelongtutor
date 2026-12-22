@@ -146,6 +146,16 @@ class K12ApiClient {
     return LearningArchive.fromJson(payload);
   }
 
+  /// One question the learner could ask here, for the composer placeholder.
+  /// Empty when there is none (the composer keeps its static placeholder).
+  Future<String> getAskHint(String pathId, {String sessionId = ''}) async {
+    final payload = await _getMasteryJson(
+      '/mastery-paths/topics/$pathId/ask-hint',
+      query: sessionId.isEmpty ? null : {'session_id': sessionId},
+    );
+    return (payload['hint'] as String? ?? '').trim();
+  }
+
   Future<List<ErrorRecord>> listErrors() async {
     final payload = await _getJson('/errors');
     return ErrorRecord.listFromJson(payload);
@@ -330,11 +340,16 @@ class K12ApiClient {
 
   /// Mastery paths are served by DeepTutor's own `/api/mastery-paths`
   /// router, one level above the K12 base url.
-  Future<Map<String, dynamic>> _getMasteryJson(String path) async {
+  Future<Map<String, dynamic>> _getMasteryJson(
+    String path, {
+    Map<String, String>? query,
+  }) async {
     final apiRoot = baseUrl.path.replaceFirst(RegExp(r'/k12/?$'), '');
-    final response = await _httpClient.get(
-      baseUrl.replace(path: '$apiRoot$path'),
+    final uri = baseUrl.replace(
+      path: '$apiRoot$path',
+      queryParameters: query == null || query.isEmpty ? null : query,
     );
+    final response = await _httpClient.get(uri);
     return _decode(response);
   }
 

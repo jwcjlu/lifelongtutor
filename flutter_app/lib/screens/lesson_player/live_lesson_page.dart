@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../models/stream_event.dart';
 import '../../models/textbook.dart';
 import '../../services/api_client.dart';
 import '../../services/lesson_session.dart';
@@ -40,6 +41,7 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
   late final K12ApiClient _api;
   String? _error;
   List<TextbookModule> _outline = const [];
+  String _askHint = '';
 
   @override
   void initState() {
@@ -53,8 +55,18 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
       textbookId: widget.textbookId,
       persona: widget.personaId,
     );
+    _client.events.listen(_onEvent);
     _start();
     _loadOutline();
+    _loadAskHint();
+  }
+
+  void _onEvent(TurnServerEvent event) {
+    // When a turn settles (done), refresh the outline and suggested question.
+    if (event is StreamEvent && event.type == 'done') {
+      _loadOutline();
+      _loadAskHint();
+    }
   }
 
   Future<void> _loadOutline() async {
@@ -66,6 +78,18 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
       setState(() => _outline = detail.modules);
     } catch (_) {
       // The outline is supplementary; the lesson still works without it.
+    }
+  }
+
+  Future<void> _loadAskHint() async {
+    try {
+      final hint = await _api.getAskHint(widget.textbookId);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _askHint = hint);
+    } catch (_) {
+      // A missing hint keeps the static placeholder.
     }
   }
 
@@ -113,6 +137,7 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
       onListen: _listen,
       onAnswer: _session.answer,
       outline: _outline,
+      askHint: _askHint,
     );
   }
 }
