@@ -301,23 +301,28 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   Widget _outlineModule(TextbookModule module) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  module.order.toString().padLeft(2, '0'),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: _muted,
+                SizedBox(
+                  width: 20,
+                  child: Text(
+                    module.order.toString().padLeft(2, '0'),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _faint,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     module.name,
@@ -325,15 +330,35 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: _ink,
                     ),
                   ),
                 ),
+                const SizedBox(width: 6),
+                Text(
+                  '${module.knowledgePoints.where((k) => k.status == 'mastered').length}/${module.knowledgePoints.length}',
+                  style: const TextStyle(fontSize: 11, color: _faint),
+                ),
               ],
             ),
           ),
-          for (final kp in module.knowledgePoints) _outlinePoint(kp),
+          // The module's spine: one continuous hairline behind its dots.
+          Stack(
+            children: [
+              Positioned(
+                left: 13,
+                top: 10,
+                bottom: 12,
+                child: Container(width: 1, color: const Color(0xFFE6DAC9)),
+              ),
+              Column(
+                children: [
+                  for (final kp in module.knowledgePoints) _outlinePoint(kp),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -354,42 +379,91 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
 
   Widget _outlinePoint(KnowledgePointSummary kp) {
     final isActive = _currentPoint == kp.id;
-    final color = switch (kp.status) {
-      'mastered' => const Color(0xFF2E9E62),
-      'learning' => _blue,
-      _ => _faint,
-    };
+    final mastered = kp.status == 'mastered';
+    final learning = kp.status == 'learning';
+    // Fill → ring → outline (never hue alone), per StudyOutline.
+    Widget dot;
+    if (mastered) {
+      dot = Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: _blue),
+      );
+    } else if (isActive) {
+      dot = Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: Border.all(color: _blue, width: 2),
+        ),
+      );
+    } else {
+      dot = Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.transparent,
+          border: Border.all(
+            color: learning ? _blue.withValues(alpha: 0.6) : _faint.withValues(alpha: 0.5),
+            width: 1,
+          ),
+        ),
+      );
+    }
+    final textColor = isActive
+        ? _ink
+        : mastered
+            ? _faint
+            : _muted;
     return Container(
-      margin: const EdgeInsets.only(left: 10, bottom: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.fromLTRB(8, 5, 6, 5),
       decoration: BoxDecoration(
-        color: isActive ? const Color(0xFFEAF2FF) : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        color: isActive ? _blue.withValues(alpha: 0.08) : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: kp.status == 'mastered' ? color : Colors.transparent,
-              border: Border.all(color: color, width: 1.6),
-            ),
+          SizedBox(
+            width: 12,
+            height: 18,
+            child: Center(child: dot),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Expanded(
             child: Text(
               kp.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
-                color: isActive ? _blue : _ink,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
+                fontSize: 12,
+                height: 1.5,
+                color: textColor,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),
+          if (isActive)
+            Container(
+              margin: const EdgeInsets.only(left: 4, top: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: _blue.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: const Text(
+                '下一个',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: _blue,
+                ),
+              ),
+            ),
         ],
       ),
     );
