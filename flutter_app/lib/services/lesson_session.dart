@@ -26,6 +26,11 @@ class LessonSession {
   StreamSubscription<TurnServerEvent>? _subscription;
   String? _sessionId;
   String? _turnId;
+  /// Turn ids whose `done` already arrived. A late event from one of these
+  /// (a buffered `session`/`progress` with the same turnId) must not flip the
+  /// state back to `running` — otherwise the next message is sent as
+  /// `user_input` to a finished turn and the backend rejects it.
+  final _finishedTurns = <String>{};
   _TurnState _state = _TurnState.idle;
 
   Future<void> start() async {
@@ -68,6 +73,15 @@ class LessonSession {
   }
 
   void _track(TurnServerEvent event) {
+    if (event is CommandAckEvent) {
+      // The turn we sent into had already finished (user_input rejected).
+      // Drop back to idle so the next message starts a fresh turn.
+      if (!event.accepted && event.errorCode == 'turn_not_active') {
+        _state = _TurnState.idle;
+        _turnId = null;
+      }
+      return;
+    }
     if (event is! StreamEvent) {
       return;
     }
@@ -81,9 +95,15 @@ class LessonSession {
       case 'wait_for_input':
         _state = _TurnState.waitingForReply;
       case 'done':
+        if (event.turnId.isNotEmpty) {
+          _finishedTurns.add(event.turnId);
+        }
         _state = _TurnState.idle;
       default:
-        if (_state == _TurnState.idle && event.turnId.isNotEmpty) {
+        // A late event from a turn that already finished must not resurrect
+        // `running`; only a live turn id does.
+        final finished = _finishedTurns.contains(event.turnId);
+        if (!finished && _state == _TurnState.idle && event.turnId.isNotEmpty) {
           _state = _TurnState.running;
         }
     }

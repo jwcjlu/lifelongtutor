@@ -98,4 +98,42 @@ void main() {
     expect(socket.sent.last['type'], 'user_input');
     expect(socket.sent.last['turn_id'], 'turn-1');
   });
+
+  test('a late event from a finished turn does not resurrect running', () async {
+    final (session, socket) = await _open('topic_b107');
+    socket.receive(_event('content', content: '我们来学小数'));
+    socket.receive(_event('done', seq: 2));
+    // A buffered event for the same finished turn arrives after `done`.
+    socket.receive(_event('progress', content: 'done', seq: 3));
+    await Future<void>.delayed(Duration.zero);
+
+    session.send('1拆成10份，其中的3份，0.2');
+
+    final next = socket.sent.last;
+    expect(next['type'], 'start_turn',
+        reason: 'a finished turn must not turn the reply into user_input');
+    expect(next['session_id'], 'session-1');
+    expect(next['content'], '1拆成10份，其中的3份，0.2');
+  });
+
+  test('a rejected user_input ack drops back to idle', () async {
+    final (session, socket) = await _open('topic_b107');
+    socket.receive(_event('content', content: '我们来学小数'));
+    await Future<void>.delayed(Duration.zero);
+
+    session.send('在吗');
+    expect(socket.sent.last['type'], 'user_input');
+
+    socket.receive({
+      'type': 'command_ack',
+      'command_id': 'k12-cmd-1',
+      'command_type': 'user_input',
+      'accepted': false,
+      'error_code': 'turn_not_active',
+    });
+    await Future<void>.delayed(Duration.zero);
+
+    session.send('继续');
+    expect(socket.sent.last['type'], 'start_turn');
+  });
 }
