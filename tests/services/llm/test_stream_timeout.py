@@ -53,6 +53,22 @@ def test_environment_override(settings, value, expected):
     )
 
 
+def test_request_timeout_default_and_override(settings):
+    assert stream_timeout.get_request_timeout_seconds() == 300
+    settings.save_system({"llm_request_timeout_seconds": 120})
+    assert stream_timeout.get_request_timeout_seconds() == 120
+    settings.process_env["DEEPTUTOR_REQUEST_TIMEOUT_SECONDS"] = "600"
+    assert stream_timeout.get_request_timeout_seconds() == 600
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"), [(1, 30), (9999, 1800), ("450", 450), ("invalid", 300), (None, 300)]
+)
+def test_request_timeout_normalization(settings, value, expected):
+    settings.save_system({"llm_request_timeout_seconds": value})
+    assert stream_timeout.get_request_timeout_seconds() == expected
+
+
 def test_rendered_environment_does_not_pin_setting(settings):
     settings.save_system({"llm_stream_idle_timeout_seconds": 240})
     assert settings.render_environment()["DEEPTUTOR_STREAM_IDLE_TIMEOUT_SECONDS"] == "240"

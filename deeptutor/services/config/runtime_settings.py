@@ -51,6 +51,11 @@ DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     # DEEPTUTOR_FETCH_BACKEND is the deployment override.
     "web_fetch_backend": "local",
     "llm_stream_idle_timeout_seconds": 90,
+    # Upper bound for one non-streaming provider call (the assessment and
+    # lesson-preparation paths use ``complete_with_config``). Streaming has an
+    # idle timeout above; this is its non-streaming sibling so a stalled
+    # provider cannot park a turn indefinitely.
+    "llm_request_timeout_seconds": 300,
     # Reference policy applied after every web-search provider. This belongs in
     # runtime JSON so packaged installs and the settings service share one
     # source of truth; project main.yaml is intentionally not an operator
@@ -1104,6 +1109,8 @@ class RuntimeSettingsService:
             payload["web_fetch_backend"] = value
         if value := self._process_env_value("DEEPTUTOR_STREAM_IDLE_TIMEOUT_SECONDS"):
             payload["llm_stream_idle_timeout_seconds"] = value
+        if value := self._process_env_value("DEEPTUTOR_REQUEST_TIMEOUT_SECONDS"):
+            payload["llm_request_timeout_seconds"] = value
         if value := self._process_env_value("CHAT_ATTACHMENT_MAX_FILE_MB"):
             payload["chat_attachment_max_file_mb"] = value
         if value := self._process_env_value("CHAT_ATTACHMENT_MAX_TOTAL_MB"):
@@ -1617,6 +1624,12 @@ class RuntimeSettingsService:
             "llm_stream_idle_timeout_seconds": _coerce_clamped_int(
                 settings.get("llm_stream_idle_timeout_seconds"),
                 DEFAULT_SYSTEM_SETTINGS["llm_stream_idle_timeout_seconds"],
+                30,
+                1800,
+            ),
+            "llm_request_timeout_seconds": _coerce_clamped_int(
+                settings.get("llm_request_timeout_seconds"),
+                DEFAULT_SYSTEM_SETTINGS["llm_request_timeout_seconds"],
                 30,
                 1800,
             ),

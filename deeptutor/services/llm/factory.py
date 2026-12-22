@@ -23,6 +23,7 @@ from .capabilities import supports_response_format, supports_vision
 from .config import LLMConfig, get_llm_config
 from .error_mapping import map_error
 from .exceptions import LLMProviderTransportError
+from .stream_timeout import get_request_timeout_seconds
 from .failover import (
     call_with_failover,
     chain_configured,
@@ -436,13 +437,16 @@ async def _complete_with_resolved_config(
             else acquire_runtime_provider(active_config)
         )
         with lease as active_provider:
-            response = await active_provider.chat_with_retry(
-                messages=request_messages,
-                model=active_config.model,
-                reasoning_effort=active_config.reasoning_effort,
-                retry_delays=retry_delays,
-                allow_image_fallback=image_fallback_enabled,
-                **extra_kwargs,
+            response = await asyncio.wait_for(
+                active_provider.chat_with_retry(
+                    messages=request_messages,
+                    model=active_config.model,
+                    reasoning_effort=active_config.reasoning_effort,
+                    retry_delays=retry_delays,
+                    allow_image_fallback=image_fallback_enabled,
+                    **extra_kwargs,
+                ),
+                timeout=get_request_timeout_seconds(),
             )
             if raise_errors:
                 _raise_for_error_response(response, active_provider, active_config.provider_name)
