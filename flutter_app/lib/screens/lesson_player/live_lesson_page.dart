@@ -1,10 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../../models/stream_event.dart';
 import '../../services/api_client.dart';
+import '../../services/lesson_session.dart';
 import '../../services/recorder_service.dart';
 import '../../services/ws_client.dart';
 import 'lesson_player_screen.dart';
@@ -14,6 +13,7 @@ class LiveLessonPage extends StatefulWidget {
     super.key,
     required this.textbookId,
     this.teacherName = '老师',
+    this.lessonTitle = '本节课',
     this.personaId,
     this.client,
     this.apiClient,
@@ -22,6 +22,7 @@ class LiveLessonPage extends StatefulWidget {
 
   final String textbookId;
   final String teacherName;
+  final String lessonTitle;
   final String? personaId;
   final K12WsClient? client;
   final K12ApiClient? apiClient;
@@ -34,34 +35,25 @@ class LiveLessonPage extends StatefulWidget {
 class _LiveLessonPageState extends State<LiveLessonPage> {
   late final K12WsClient _client;
   late final bool _ownsClient;
-  String? _turnId;
-  bool _turnDone = true;
+  late final LessonSession _session;
   String? _error;
-  StreamSubscription<TurnServerEvent>? _subscription;
 
   @override
   void initState() {
     super.initState();
     _ownsClient = widget.client == null;
     _client = widget.client ?? K12WsClient(url: K12WsClient.defaultUrl);
-    _subscription = _client.events.listen((event) {
-      if (event is StreamEvent && event.turnId.isNotEmpty) {
-        _turnId = event.turnId;
-        _turnDone = event.type == 'done';
-      }
-    });
+    _session = LessonSession(
+      client: _client,
+      textbookId: widget.textbookId,
+      persona: widget.personaId,
+    );
     _start();
   }
 
   Future<void> _start() async {
     try {
-      await _client.connect();
-      _client.startLesson(
-        content: '我们开始上课吧',
-        masteryPathId: 'k12-${widget.textbookId}',
-        persona: widget.personaId,
-      );
-      _turnDone = false;
+      await _session.start();
     } catch (_) {
       if (mounted) {
         setState(() => _error = '课堂连接失败，请稍后再试。');
@@ -79,23 +71,9 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
     );
   }
 
-  void _send(String text) {
-    final turnId = _turnId;
-    if (turnId != null && !_turnDone) {
-      _client.sendUserInput(turnId: turnId, content: text);
-      return;
-    }
-    _client.startLesson(
-      content: text,
-      masteryPathId: 'k12-${widget.textbookId}',
-      persona: widget.personaId,
-    );
-    _turnDone = false;
-  }
-
   @override
   void dispose() {
-    _subscription?.cancel();
+    _session.dispose();
     if (_ownsClient) {
       _client.close();
     }
@@ -112,18 +90,11 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
     }
     return LessonPlayerScreen(
       teacherName: widget.teacherName,
+      lessonTitle: widget.lessonTitle,
       events: _client.events,
-      onSend: _send,
+      onSend: _session.send,
       onListen: _listen,
-      onAnswer: (questionId, text) {
-        _client.startLesson(
-          content: text,
-          masteryPathId: 'k12-${widget.textbookId}',
-          masteryAnswer: {'question_id': questionId, 'text': text},
-          persona: widget.personaId,
-        );
-        _turnDone = false;
-      },
+      onAnswer: _session.answer,
     );
   }
 }

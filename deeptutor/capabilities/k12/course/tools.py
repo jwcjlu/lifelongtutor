@@ -132,6 +132,8 @@ class K12TextbookEnrollTool(BaseTool):
         # Seed the learning path with the YAML curriculum structure.
         # The LLM can later refine it with mastery_build / mastery_revise
         # during the actual teaching session (精通之路 workflow).
+        from deeptutor.learning.models import TopicMetadata, TopicSource, TopicSourceKind
+
         def build(tx):
             tx.progress.name = tb.name
             tx.progress.book_id = path_id
@@ -154,35 +156,28 @@ class K12TextbookEnrollTool(BaseTool):
                         knowledge_points=kps,
                     )
                 )
+            # The goal-kind source makes the mastery engine treat this path
+            # as a goal-driven topic rather than an anonymous book binding.
+            tx.put_topic(
+                TopicMetadata(
+                    path_id=path_id,
+                    goal=f"学完《{tb.name}》的全部知识点",
+                    description=tb.description,
+                ),
+                [
+                    TopicSource(
+                        id=f"curriculum-{tb.id}",
+                        kind=TopicSourceKind.GOAL,
+                        source_id=tb.id,
+                        label=tb.name,
+                        excerpt=(
+                            f"年级：{tb.grade}年级 · 学科：{tb.subject} · "
+                            f"出版社：{tb.publisher} · 共{len(modules)}个单元"
+                        ),
+                    )
+                ],
+            )
             tx.emit("path.created", {})
-
-        # Build the path metadata as a MasteryTopic so the mastery
-        # engine recognizes it as a goal-driven path.
-        from deeptutor.learning.models import MasteryTopic, TopicMetadata, TopicSource, TopicSourceKind
-
-        topic = MasteryTopic(
-            metadata=TopicMetadata(
-                path_id=path_id,
-                goal=f"学完《{tb.name}》的全部知识点",
-                description=tb.description,
-                created_at=time(),
-                updated_at=time(),
-            ),
-            sources=[
-                TopicSource(
-                    id=f"curriculum:{tb.id}",
-                    kind=TopicSourceKind.CURRICULUM,
-                    source_id=tb.id,
-                    label=tb.name,
-                    excerpt=f"年级：{tb.grade}年级 · 学科：{tb.subject} · 出版社：{tb.publisher} · 共{len(modules)}个单元",
-                    position=0,
-                    available=True,
-                )
-            ],
-        )
-
-        await asyncio.to_thread(store.mutate, path_id, build)
-        await asyncio.to_thread(store.upsert_topic, topic)
 
         await asyncio.to_thread(partial(store.mutate, path_id, build, create=True))
 

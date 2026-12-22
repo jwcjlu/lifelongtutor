@@ -6,24 +6,25 @@ import 'package:http/testing.dart';
 import 'package:k12_student/services/api_client.dart';
 
 void main() {
-  test('lists textbooks from GET /api/k12/textbooks', () async {
+  test('lists textbooks from GET /api/mastery-paths/topics', () async {
     final client = K12ApiClient(
       baseUrl: Uri.parse('http://127.0.0.1:8001/api/k12'),
       httpClient: MockClient((request) async {
         expect(request.method, 'GET');
-        expect(request.url.path, '/api/k12/textbooks');
+        expect(request.url.path, '/api/mastery-paths/topics');
         return http.Response(
           jsonEncode({
-            'textbooks': [
+            'topics': [
               {
-                'id': 'pep-math-g3-a',
+                'path_id': 'k12-pep-math-g3-a',
                 'name': '人教版数学三年级上册',
-                'subject': 'math',
-                'grade': 3,
-                'semester': '上',
-                'publisher': '人民教育出版社',
-                'units': 8,
-                'knowledge_points': 29,
+                'map': {
+                  'name': '人教版数学三年级上册',
+                  'counts': {'total': 29},
+                  'modules': [
+                    {'id': 'u1', 'name': '时、分、秒'},
+                  ],
+                },
               }
             ],
           }),
@@ -34,8 +35,9 @@ void main() {
     );
 
     final textbooks = await client.listTextbooks();
-    expect(textbooks.single.id, 'pep-math-g3-a');
+    expect(textbooks.single.id, 'k12-pep-math-g3-a');
     expect(textbooks.single.knowledgePoints, 29);
+    expect(textbooks.single.units, 1);
   });
 
   test('loads profile from GET /api/k12/profile', () async {
@@ -63,46 +65,30 @@ void main() {
     expect(profile.grade, 3);
   });
 
-  test('loads textbook detail and enrolls', () async {
+  test('loads textbook detail and enrolls through the mastery map', () async {
     final client = K12ApiClient(
       baseUrl: Uri.parse('http://127.0.0.1:8001/api/k12'),
       httpClient: MockClient((request) async {
         if (request.method == 'GET' &&
-            request.url.path == '/api/k12/textbooks/pep-math-g3-a') {
+            request.url.path ==
+                '/api/mastery-paths/progress/k12-pep-math-g3-a/map') {
           return http.Response(
             jsonEncode({
-              'id': 'pep-math-g3-a',
-              'name': '人教版数学三年级上册',
-              'subject': 'math',
-              'grade': 3,
-              'semester': '上',
-              'publisher': '人民教育出版社',
-              'units': 1,
-              'knowledge_points': 2,
-              'modules': [
-                {
-                  'id': 'pep-m3-u1',
-                  'name': '时、分、秒',
-                  'order': 1,
-                  'source_pages': '第2-8页',
-                  'knowledge_points': [
-                    {'kp_id': 'pep-m3-u1-k1', 'name': '认识秒'},
-                  ],
-                }
-              ],
-            }),
-            200,
-            headers: {'content-type': 'application/json; charset=utf-8'},
-          );
-        }
-        if (request.method == 'POST' &&
-            request.url.path == '/api/k12/textbooks/pep-math-g3-a/enroll') {
-          return http.Response(
-            jsonEncode({
-              'path_id': 'k12-pep-math-g3-a',
-              'textbook_id': 'pep-math-g3-a',
-              'status': 'enrolled',
-              'message': 'Enrolled',
+              'book_id': 'k12-pep-math-g3-a',
+              'map': {
+                'name': '人教版数学三年级上册',
+                'counts': {'total': 1},
+                'modules': [
+                  {
+                    'id': 'pep-m3-u1',
+                    'name': '时、分、秒',
+                    'order': 1,
+                    'knowledge_points': [
+                      {'id': 'pep-m3-u1-k1', 'name': '认识秒'},
+                    ],
+                  }
+                ],
+              },
             }),
             200,
             headers: {'content-type': 'application/json; charset=utf-8'},
@@ -112,12 +98,12 @@ void main() {
       }),
     );
 
-    final detail = await client.getTextbook('pep-math-g3-a');
+    final detail = await client.getTextbook('k12-pep-math-g3-a');
     expect(detail.modules.single.name, '时、分、秒');
+    expect(detail.modules.single.knowledgePoints.single.name, '认识秒');
 
-    final enrolled = await client.enrollTextbook('pep-math-g3-a');
+    final enrolled = await client.enrollTextbook('k12-pep-math-g3-a');
     expect(enrolled.pathId, 'k12-pep-math-g3-a');
-    expect(enrolled.textbookId, 'pep-math-g3-a');
   });
 
   test('sends login code and verifies login', () async {

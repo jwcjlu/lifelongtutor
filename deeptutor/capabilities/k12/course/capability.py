@@ -39,7 +39,7 @@ class K12CourseCapability(TurnCapability):
             )
 
         # Check what textbooks the student is enrolled in
-        from deeptutor.k12.curriculum_model import list_textbooks, mastery_path_id_for
+        from deeptutor.k12 import list_textbooks, mastery_path_id_for
         from deeptutor.learning.storage import LearningStore
         from deeptutor.learning.policy import map_summary
 

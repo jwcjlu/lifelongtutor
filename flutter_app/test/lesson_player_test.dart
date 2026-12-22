@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:k12_student/models/stream_event.dart';
 import 'package:k12_student/screens/lesson_player/lesson_player_screen.dart';
+import 'package:k12_student/widgets/teacher_markdown.dart';
 
 void main() {
   testWidgets('lesson player appends streamed teacher content and sends replies',
@@ -64,6 +65,160 @@ void main() {
     await tester.pumpAndSettle();
     expect(sent, ['我想继续学时间换算']);
     expect(find.text('我想继续学时间换算'), findsOneWidget);
+
+    await events.close();
+  });
+
+  testWidgets('teacher markdown renders as formatted text without symbols',
+      (tester) async {
+    final events = StreamController<TurnServerEvent>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LessonPlayerScreen(
+          teacherName: '王老师',
+          events: events.stream,
+          onSend: (_) {},
+        ),
+      ),
+    );
+
+    events.add(
+      const StreamEvent(
+        type: 'content',
+        content: '今天学**小数**\n## 一、小数是什么\n```\n0.1\n```\n---\n- 满十进一',
+        seq: 1,
+        turnId: 'turn-1',
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('今天学', findRichText: true), findsOneWidget);
+    expect(find.textContaining('一、小数是什么', findRichText: true), findsOneWidget);
+    expect(find.textContaining('满十进一', findRichText: true), findsOneWidget);
+    expect(find.byType(AlignedCodeBlock), findsOneWidget);
+    expect(find.textContaining('**', findRichText: true), findsNothing);
+    expect(find.textContaining('##', findRichText: true), findsNothing);
+    expect(find.textContaining('```', findRichText: true), findsNothing);
+
+    await events.close();
+  });
+
+  testWidgets('code blocks keep Chinese and ASCII columns aligned', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AlignedCodeBlock(code: '  5.36\n+ 1.52\n整数部'),
+        ),
+      ),
+    );
+
+    final rows = find.descendant(
+      of: find.byType(AlignedCodeBlock),
+      matching: find.byType(Row),
+    );
+    final widths = [
+      for (var i = 0; i < 3; i++) tester.getSize(rows.at(i)).width,
+    ];
+    expect(widths[1], closeTo(widths[0], 0.01));
+    expect(widths[2], closeTo(widths[0], 0.01));
+    expect(isWideCodePoint('整'.runes.first), isTrue);
+    expect(isWideCodePoint('↑'.runes.first), isFalse);
+  });
+
+  testWidgets('teacher markdown renders fractions, math symbols, and blockquotes',
+      (tester) async {
+    final events = StreamController<TurnServerEvent>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LessonPlayerScreen(
+          teacherName: '李老师',
+          events: events.stream,
+          onSend: (_) {},
+        ),
+      ),
+    );
+
+    events.add(
+      const StreamEvent(
+        type: 'content',
+        content: r'> **1 角钱**就是 1 元的 $\frac{1}{10}$，写成小数就是 **0.1 元**'
+            '\n'
+            r'- $3 \times 4 \div 2 = 6$',
+        seq: 1,
+        turnId: 'turn-1',
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining(r'\frac', findRichText: true), findsNothing);
+    expect(find.textContaining(r'$', findRichText: true), findsNothing);
+    expect(find.textContaining('> ', findRichText: true), findsNothing);
+    expect(find.textContaining('角钱', findRichText: true), findsOneWidget);
+
+    await events.close();
+  });
+
+  testWidgets('teacher narration around a tool call becomes separate bubbles',
+      (tester) async {
+    final events = StreamController<TurnServerEvent>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LessonPlayerScreen(
+          teacherName: '王老师',
+          events: events.stream,
+          onSend: (_) {},
+        ),
+      ),
+    );
+
+    events
+      ..add(const StreamEvent(type: 'content', content: '让我先备课', seq: 1))
+      ..add(const StreamEvent(type: 'tool_call', content: 'rag', seq: 2))
+      ..add(const StreamEvent(type: 'content', content: '好的，开始上课', seq: 3));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('让我先备课'), findsOneWidget);
+    expect(find.text('好的，开始上课'), findsOneWidget);
+
+    await events.close();
+  });
+
+  testWidgets('lesson player tells the student when the teacher waits or fails',
+      (tester) async {
+    final events = StreamController<TurnServerEvent>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LessonPlayerScreen(
+          teacherName: '王老师',
+          events: events.stream,
+          onSend: (_) {},
+        ),
+      ),
+    );
+
+    events.add(
+      const StreamEvent(
+        type: 'wait_for_input',
+        content: '你想学哪个呀？',
+        seq: 2,
+        turnId: 'turn-1',
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('老师在等你回答'), findsOneWidget);
+
+    events.add(
+      const StreamEvent(
+        type: 'error',
+        content: '请求的操作未完成，请重试。',
+        seq: 3,
+        turnId: 'turn-1',
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('请求的操作未完成，请重试。'), findsOneWidget);
 
     await events.close();
   });

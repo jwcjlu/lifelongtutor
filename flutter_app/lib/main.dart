@@ -199,6 +199,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                                   MaterialPageRoute<void>(
                                     builder: (_) => LiveLessonPage(
                                       textbookId: _activeTextbook!.id,
+                                      lessonTitle: _activeTextbook!.name,
                                       teacherName: _teacher?.name ?? '老师',
                                       personaId: _teacher?.id,
                                       apiClient: client,
@@ -228,6 +229,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                                           MaterialPageRoute<void>(
                                             builder: (_) => LiveLessonPage(
                                               textbookId: _activeTextbook!.id,
+                                              lessonTitle: _activeTextbook!.name,
                                               teacherName:
                                                   _teacher?.name ?? '老师',
                                               personaId: _teacher?.id,
@@ -286,6 +288,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
               MaterialPageRoute<void>(
                 builder: (_) => LiveLessonPage(
                   textbookId: textbook.id,
+                  lessonTitle: textbook.name,
                   teacherName: _teacher?.name ?? '老师',
                   personaId: _teacher?.id,
                   apiClient: widget.apiClient ??
@@ -461,6 +464,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                             MaterialPageRoute<void>(
                               builder: (_) => LiveLessonPage(
                                 textbookId: _activeTextbook!.id,
+                                lessonTitle: _activeTextbook!.name,
                                 teacherName: _teacher?.name ?? '老师',
                                 personaId: _teacher?.id,
                                 apiClient: client,

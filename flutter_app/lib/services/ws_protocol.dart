@@ -20,6 +20,9 @@ Map<String, dynamic> buildStartTurn({
     'mastery_path_id': ?masteryPathId,
     'persona': ?persona,
     'mastery_answer': ?masteryAnswer,
+    // An omitted list inherits the web chat's knowledge bases; lessons only
+    // use the sources their mastery path already names.
+    'knowledge_bases': const <String>[],
     if (attachments.isNotEmpty) 'attachments': attachments,
   };
 }

@@ -33,10 +33,10 @@ class K12ApiClient {
   final Uri baseUrl;
   final http.Client _httpClient;
 
-  static final Uri defaultBaseUrl = Uri.parse('http://127.0.0.1:8001/api');
+  static final Uri defaultBaseUrl = Uri.parse('http://127.0.0.1:8001/api/k12');
 
   Future<List<Textbook>> listTextbooks({int? grade, String? subject}) async {
-    final payload = await _getJson('/mastery-paths/topics');
+    final payload = await _getMasteryJson('/mastery-paths/topics');
     return Textbook.listFromMasteryTopics(payload);
   }
 
@@ -51,19 +51,19 @@ class K12ApiClient {
   }
 
   Future<StudentProfile> getProfile() async {
-    final payload = await _getJson('/k12/profile');
+    final payload = await _getJson('/profile');
     return StudentProfile.fromJson(payload);
   }
 
   Future<TextbookDetail> getTextbook(String textbookId) async {
-    final payload = await _getJson('/mastery-paths/progress/$textbookId/map');
+    final payload = await _getMasteryJson('/mastery-paths/progress/$textbookId/map');
     return TextbookDetail.fromMasteryMap(payload);
   }
 
   Future<EnrollResult> enrollTextbook(String textbookId) async {
     // Mastery topics are already created in the Web UI — enrollment confirms
     // the path exists by fetching its map.
-    await _getJson('/mastery-paths/progress/$textbookId/map');
+    await _getMasteryJson('/mastery-paths/progress/$textbookId/map');
     return EnrollResult(
       pathId: textbookId,
       textbookId: textbookId,
@@ -325,6 +325,16 @@ class K12ApiClient {
   }) async {
     final uri = _uri(path, query: query);
     final response = await _httpClient.get(uri);
+    return _decode(response);
+  }
+
+  /// Mastery paths are served by DeepTutor's own `/api/mastery-paths`
+  /// router, one level above the K12 base url.
+  Future<Map<String, dynamic>> _getMasteryJson(String path) async {
+    final apiRoot = baseUrl.path.replaceFirst(RegExp(r'/k12/?$'), '');
+    final response = await _httpClient.get(
+      baseUrl.replace(path: '$apiRoot$path'),
+    );
     return _decode(response);
   }
 
