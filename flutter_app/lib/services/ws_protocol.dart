@@ -9,6 +9,7 @@ Map<String, dynamic> buildStartTurn({
   String language = 'zh',
   List<Map<String, dynamic>> attachments = const [],
   Map<String, String>? masteryAnswer,
+  List<String> skills = const [],
 }) {
   return {
     'type': 'start_turn',
@@ -20,6 +21,9 @@ Map<String, dynamic> buildStartTurn({
     'mastery_path_id': ?masteryPathId,
     'persona': ?persona,
     'mastery_answer': ?masteryAnswer,
+    // An empty list inherits the workspace's skills; a non-empty selection
+    // narrows this turn to the picked teaching-method skills.
+    if (skills.isNotEmpty) 'skills': skills,
     // An omitted list inherits the web chat's knowledge bases; lessons only
     // use the sources their mastery path already names.
     'knowledge_bases': const <String>[],

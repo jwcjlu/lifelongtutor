@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'models/teacher_persona.dart';
+import 'models/teaching_skill.dart';
 import 'models/textbook.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/parent_consent_screen.dart';
@@ -67,6 +68,8 @@ class K12StudentApp extends StatefulWidget {
 
 class _K12StudentAppState extends State<K12StudentApp> {
   TeacherPersona? _teacher;
+  /// Teaching-method skill (DeepTutor `teaching` skill) for the lesson.
+  TeachingSkill? _teachingSkill;
   Textbook? _activeTextbook;
   String _loginAccount = '';
   late bool _loggedIn;
@@ -202,6 +205,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                                       lessonTitle: _activeTextbook!.name,
                                       teacherName: _teacher?.name ?? '老师',
                                       personaId: _teacher?.id,
+                                      skills: _lessonSkills(),
                                       apiClient: client,
                                     ),
                                   ),
@@ -233,6 +237,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                                               teacherName:
                                                   _teacher?.name ?? '老师',
                                               personaId: _teacher?.id,
+                                              skills: _lessonSkills(),
                                               apiClient: client,
                                             ),
                                           ),
@@ -291,6 +296,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                   lessonTitle: textbook.name,
                   teacherName: _teacher?.name ?? '老师',
                   personaId: _teacher?.id,
+                  skills: _lessonSkills(),
                   apiClient: widget.apiClient ??
                       K12ApiClient(baseUrl: K12ApiClient.defaultBaseUrl),
                 ),
@@ -467,6 +473,7 @@ class _K12StudentAppState extends State<K12StudentApp> {
                                 lessonTitle: _activeTextbook!.name,
                                 teacherName: _teacher?.name ?? '老师',
                                 personaId: _teacher?.id,
+                                skills: _lessonSkills(),
                                 apiClient: client,
                               ),
                             ),
@@ -588,10 +595,15 @@ class _K12StudentAppState extends State<K12StudentApp> {
     BuildContext context,
     TeacherPresetLoader presetLoader,
   ) {
+    final client =
+        widget.apiClient ?? K12ApiClient(baseUrl: K12ApiClient.defaultBaseUrl);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (pickerContext) => TeacherPickerScreen(
           loadPresets: presetLoader,
+          loadTeachingSkills: client.listTeachingSkills,
+          onSkillPicked: (skill) =>
+              setState(() => _teachingSkill = skill),
           onPicked: (persona) {
             setState(() => _teacher = persona);
             Navigator.of(pickerContext).pop();
@@ -599,5 +611,12 @@ class _K12StudentAppState extends State<K12StudentApp> {
         ),
       ),
     );
+  }
+
+  /// The picked teaching-method skill (DeepTutor `teaching` skill) as the
+  /// turn's skills list; empty inherits the workspace skills.
+  List<String> _lessonSkills() {
+    final skill = _teachingSkill;
+    return skill == null ? const [] : [skill.id];
   }
 }

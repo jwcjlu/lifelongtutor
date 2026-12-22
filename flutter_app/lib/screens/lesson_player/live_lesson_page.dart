@@ -17,6 +17,7 @@ class LiveLessonPage extends StatefulWidget {
     this.teacherName = '老师',
     this.lessonTitle = '本节课',
     this.personaId,
+    this.skills = const [],
     this.client,
     this.apiClient,
     this.recorder,
@@ -26,6 +27,9 @@ class LiveLessonPage extends StatefulWidget {
   final String teacherName;
   final String lessonTitle;
   final String? personaId;
+
+  /// Teaching-method skill ids (DeepTutor `teaching` skills) for this lesson.
+  final List<String> skills;
   final K12WsClient? client;
   final K12ApiClient? apiClient;
   final RecorderService? recorder;
@@ -54,6 +58,7 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
       client: _client,
       textbookId: widget.textbookId,
       persona: widget.personaId,
+      skills: widget.skills,
     );
     _client.events.listen(_onEvent);
     _start();

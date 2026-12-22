@@ -77,6 +77,7 @@ class K12WsClient {
     String? persona,
     List<Map<String, dynamic>> attachments = const [],
     Map<String, String>? masteryAnswer,
+    List<String> skills = const [],
   }) {
     _send(
       buildStartTurn(
@@ -86,6 +87,7 @@ class K12WsClient {
         persona: persona,
         attachments: attachments,
         masteryAnswer: masteryAnswer,
+        skills: skills,
       ),
     );
   }

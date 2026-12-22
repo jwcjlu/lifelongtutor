@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:k12_student/models/teacher_persona.dart';
+import 'package:k12_student/models/teaching_skill.dart';
 import 'package:k12_student/screens/teacher_creator/teacher_picker_screen.dart';
 
 void main() {
@@ -72,6 +73,10 @@ void main() {
             TeacherPersona(id: 'teacher_robot', name: '机器人伙伴', description: '活力型'),
             TeacherPersona(id: 'teacher_captain', name: '科学队长', description: '幽默型'),
           ],
+          loadTeachingSkills: () async => const [
+            TeachingSkill(id: 'k12-socratic', name: 'k12-socratic'),
+            TeachingSkill(id: 'k12-step-by-step', name: 'k12-step-by-step'),
+          ],
           onPicked: (_) {},
         ),
       ),
@@ -88,10 +93,8 @@ void main() {
     expect(find.text('鼓励型'), findsWidgets);
     expect(find.text('幽默型'), findsWidgets);
     expect(find.text('讲解方式'), findsOneWidget);
-    expect(find.text('故事化'), findsOneWidget);
-    expect(find.text('举例讲解'), findsOneWidget);
-    expect(find.text('画图讲解'), findsOneWidget);
-    expect(find.text('逐步推导'), findsOneWidget);
+    expect(find.text('k12-socratic'), findsOneWidget);
+    expect(find.text('k12-step-by-step'), findsOneWidget);
     expect(find.text('衣服颜色'), findsOneWidget);
     expect(find.text('甜美女声'), findsOneWidget);
     expect(find.textContaining('语速'), findsOneWidget);

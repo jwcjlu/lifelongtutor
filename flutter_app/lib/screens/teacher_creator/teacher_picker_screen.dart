@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../../models/teacher_persona.dart';
+import '../../models/teaching_skill.dart';
 
 typedef TeacherPresetLoader = Future<List<TeacherPersona>> Function();
+typedef TeachingSkillLoader = Future<List<TeachingSkill>> Function();
 
 class TeacherPickerScreen extends StatefulWidget {
   const TeacherPickerScreen({
     super.key,
     required this.loadPresets,
     required this.onPicked,
+    this.loadTeachingSkills,
+    this.onSkillPicked,
   });
 
   final TeacherPresetLoader loadPresets;
   final ValueChanged<TeacherPersona> onPicked;
+
+  /// DeepTutor skills tagged `teaching` — the 教学方式 choices.
+  final TeachingSkillLoader? loadTeachingSkills;
+  final ValueChanged<TeachingSkill?>? onSkillPicked;
 
   @override
   State<TeacherPickerScreen> createState() => _TeacherPickerScreenState();
@@ -20,7 +28,6 @@ class TeacherPickerScreen extends StatefulWidget {
 
 class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
   static const _styles = ['鼓励型', '幽默型', '温和型', '活力型'];
-  static const _ways = ['故事化', '举例讲解', '画图讲解', '逐步推导'];
   static const _colors = [
     Color(0xFF5B8DEF),
     Color(0xFFFF7A66),
@@ -30,9 +37,10 @@ class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
   ];
 
   late Future<List<TeacherPersona>> _future;
+  List<TeachingSkill> _skills = const [];
+  TeachingSkill? _selectedSkill;
   TeacherPersona? _selected;
   String _style = '鼓励型';
-  String _way = '举例讲解';
   int _colorIndex = 0;
   double _speed = 0.9;
 
@@ -40,6 +48,28 @@ class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
   void initState() {
     super.initState();
     _future = widget.loadPresets();
+    _loadSkills();
+  }
+
+  Future<void> _loadSkills() async {
+    final loader = widget.loadTeachingSkills;
+    if (loader == null) {
+      return;
+    }
+    try {
+      final loaded = await loader();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _skills = loaded;
+        if (_selectedSkill == null && loaded.isNotEmpty) {
+          _selectedSkill = loaded.first;
+        }
+      });
+    } catch (_) {
+      // Teaching methods are optional; the picker still works without them.
+    }
   }
 
   List<TeacherPersona> _teachers(List<TeacherPersona> loaded) {
@@ -154,17 +184,20 @@ class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          for (final way in _ways)
+                          for (final skill in _skills)
                             ChoiceChip(
-                              label: Text(way),
-                              selected: _way == way,
+                              label: Text(skill.name),
+                              selected: _selectedSkill?.id == skill.id,
                               selectedColor: const Color(0xFF3F7DF6),
                               labelStyle: TextStyle(
-                                color: _way == way
+                                color: _selectedSkill?.id == skill.id
                                     ? Colors.white
                                     : const Color(0xFF2E2A26),
                               ),
-                              onSelected: (_) => setState(() => _way = way),
+                              onSelected: (_) {
+                                setState(() => _selectedSkill = skill);
+                                widget.onSkillPicked?.call(skill);
+                              },
                             ),
                         ],
                       ),
@@ -304,7 +337,10 @@ class _TeacherPickerScreenState extends State<TeacherPickerScreen> {
                         child: FilledButton(
                           onPressed: selected == null
                               ? null
-                              : () => widget.onPicked(selected),
+                              : () {
+                                  widget.onSkillPicked?.call(_selectedSkill);
+                                  widget.onPicked(selected);
+                                },
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFF3F7DF6),
                           ),

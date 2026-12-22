@@ -17,11 +17,15 @@ class LessonSession {
     required this.client,
     required String textbookId,
     this.persona,
+    this.skills = const [],
   }) : masteryPathId = lessonMasteryPathId(textbookId);
 
   final K12WsClient client;
   final String masteryPathId;
   final String? persona;
+
+  /// Teaching-method skill ids picked for this lesson (DeepTutor skills).
+  final List<String> skills;
 
   StreamSubscription<TurnServerEvent>? _subscription;
   String? _sessionId;
@@ -68,6 +72,7 @@ class LessonSession {
       masteryPathId: masteryPathId,
       masteryAnswer: masteryAnswer,
       persona: persona,
+      skills: skills,
     );
     _state = _TurnState.running;
   }

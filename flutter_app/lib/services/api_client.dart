@@ -10,6 +10,7 @@ import '../models/learning_archive.dart';
 import '../models/pet.dart';
 import '../models/student_profile.dart';
 import '../models/teacher_persona.dart';
+import '../models/teaching_skill.dart';
 import '../models/textbook.dart';
 import '../models/variant_grade.dart';
 import '../models/word_entry.dart';
@@ -327,6 +328,28 @@ class K12ApiClient {
     }
     final payload = await _getJson('/personas/presets', query: query);
     return TeacherPersona.listFromJson(payload);
+  }
+
+  /// Teaching-method skills: DeepTutor skills tagged `teaching` (the K12
+  /// 教学方式 selectable in the lesson). The skill's `name` is what goes in
+  /// the turn's `skills` field.
+  Future<List<TeachingSkill>> listTeachingSkills() async {
+    final payload = await _getMasteryJson('/skills/list');
+    final items = payload['skills'] as List<dynamic>? ?? const [];
+    return items
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .where((item) {
+          final tags = item['tags'] as List<dynamic>? ?? const [];
+          return tags.map((tag) => '$tag').contains('teaching');
+        })
+        .map(
+          (item) => TeachingSkill(
+            id: '${item['name']}',
+            name: '${item['name']}',
+            description: '${item['description'] ?? ''}',
+          ),
+        )
+        .toList();
   }
 
   Future<Map<String, dynamic>> _getJson(
