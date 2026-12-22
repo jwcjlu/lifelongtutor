@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/quiz_card.dart';
 import '../../models/stream_event.dart';
+import '../../models/textbook.dart';
 import '../../widgets/teacher_markdown.dart';
 import 'quiz_feedback_screen.dart';
 
@@ -24,6 +25,7 @@ class LessonPlayerScreen extends StatefulWidget {
     this.onListen,
     this.lessonTitle = '本节课',
     this.unitLabel = '',
+    this.outline = const [],
   });
 
   final String teacherName;
@@ -33,6 +35,9 @@ class LessonPlayerScreen extends StatefulWidget {
   final Future<String> Function()? onListen;
   final String lessonTitle;
   final String unitLabel;
+
+  /// Mastery-path modules for the left outline sidebar (Web 精通之路 layout).
+  final List<TextbookModule> outline;
 
   @override
   State<LessonPlayerScreen> createState() => _LessonPlayerScreenState();
@@ -196,37 +201,212 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     final unitLine = widget.unitLabel.isEmpty
         ? widget.teacherName
         : '${widget.unitLabel} · ${widget.teacherName}';
+    final lesson = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          children: [
+            _header(unitLine),
+            _teacherBar(),
+            Expanded(child: _conversation()),
+            if (_quiz != null) _quizCard(_quiz!),
+            if (_grade != null && _grade!.explanation.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(_grade!.explanation),
+              ),
+            _composer(),
+          ],
+        ),
+      ),
+    );
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8F0),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
+        child: widget.outline.isEmpty
+            ? lesson
+            : Row(
+                children: [
+                  if (_outlineOpen) ...[
+                    SizedBox(width: 260, child: _outlinePanel()),
+                      const VerticalDivider(width: 1, color: Color(0xFFEADFD0)),
+                  ],
+                  Expanded(child: lesson),
+                ],
+              ),
+      ),
+    );
+  }
+
+  bool _outlineOpen = true;
+
+  Widget _outlinePanel() {
+    final total = widget.outline.fold<int>(
+      0,
+      (sum, module) => sum + module.knowledgePoints.length,
+    );
+    final mastered = widget.outline.fold<int>(
+      0,
+      (sum, module) =>
+          sum +
+          module.knowledgePoints
+              .where((kp) => kp.status == 'mastered')
+              .length,
+    );
+    return Container(
+      color: const Color(0xFFFBF4EA),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 8, 6),
+            child: Row(
               children: [
-                _header(unitLine),
-                _teacherBar(),
-                Expanded(child: _conversation()),
-                if (_quiz != null) _quizCard(_quiz!),
-                if (_grade != null && _grade!.explanation.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                    child: Text(_grade!.explanation),
+                const Text(
+                  '大纲',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: _muted,
                   ),
-                _composer(),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$mastered/$total',
+                  style: const TextStyle(fontSize: 12, color: _faint),
+                ),
+                const Spacer(),
+                IconButton(
+                  iconSize: 18,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: '收起大纲',
+                  onPressed: () => setState(() => _outlineOpen = false),
+                  icon: const Icon(Icons.keyboard_double_arrow_left, color: _faint),
+                ),
               ],
             ),
           ),
-        ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(10, 0, 8, 12),
+              children: [
+                for (final module in widget.outline) _outlineModule(module),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _outlineModule(TextbookModule module) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+            child: Row(
+              children: [
+                Text(
+                  module.order.toString().padLeft(2, '0'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _muted,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    module.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: _ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (final kp in module.knowledgePoints) _outlinePoint(kp),
+        ],
+      ),
+    );
+  }
+
+  /// The knowledge point the tutor is currently on: first one not yet
+  /// mastered. Drives the highlighted row in the outline sidebar.
+  String? get _currentPoint {
+    for (final module in widget.outline) {
+      for (final kp in module.knowledgePoints) {
+        if (kp.status != 'mastered') {
+          return kp.id;
+        }
+      }
+    }
+    return null;
+  }
+
+  Widget _outlinePoint(KnowledgePointSummary kp) {
+    final isActive = _currentPoint == kp.id;
+    final color = switch (kp.status) {
+      'mastered' => const Color(0xFF2E9E62),
+      'learning' => _blue,
+      _ => _faint,
+    };
+    return Container(
+      margin: const EdgeInsets.only(left: 10, bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      decoration: BoxDecoration(
+        color: isActive ? const Color(0xFFEAF2FF) : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: kp.status == 'mastered' ? color : Colors.transparent,
+              border: Border.all(color: color, width: 1.6),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              kp.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                color: isActive ? _blue : _ink,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _header(String unitLine) {
+    final hasOutline = widget.outline.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 12, 0),
       child: Row(
         children: [
+          if (hasOutline && !_outlineOpen)
+            IconButton(
+              tooltip: '展开大纲',
+              onPressed: () => setState(() => _outlineOpen = true),
+              icon: const Icon(Icons.menu_book_outlined, color: _ink),
+            ),
           IconButton(
             onPressed: () => Navigator.of(context).maybePop(),
             icon: const Icon(Icons.arrow_back, color: _ink),
@@ -244,7 +424,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   ),
                 ),
                 Text(
-                  '$unitLine · 本节进度 · $_status',
+                  _currentKpName() ?? '$unitLine · 本节进度 · $_status',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, color: _faint),
@@ -256,6 +436,22 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         ],
       ),
     );
+  }
+
+  /// Name of the current knowledge point (the mastery-path breadcrumb).
+  String? _currentKpName() {
+    final id = _currentPoint;
+    if (id == null) {
+      return null;
+    }
+    for (final module in widget.outline) {
+      for (final kp in module.knowledgePoints) {
+        if (kp.id == id) {
+          return '${module.name} · ${kp.name}';
+        }
+      }
+    }
+    return null;
   }
 
   Widget _teacherBar() {

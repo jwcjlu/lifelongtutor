@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../models/textbook.dart';
 import '../../services/api_client.dart';
 import '../../services/lesson_session.dart';
 import '../../services/recorder_service.dart';
@@ -36,19 +37,36 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
   late final K12WsClient _client;
   late final bool _ownsClient;
   late final LessonSession _session;
+  late final K12ApiClient _api;
   String? _error;
+  List<TextbookModule> _outline = const [];
 
   @override
   void initState() {
     super.initState();
     _ownsClient = widget.client == null;
     _client = widget.client ?? K12WsClient(url: K12WsClient.defaultUrl);
+    _api = widget.apiClient ??
+        K12ApiClient(baseUrl: K12ApiClient.defaultBaseUrl);
     _session = LessonSession(
       client: _client,
       textbookId: widget.textbookId,
       persona: widget.personaId,
     );
     _start();
+    _loadOutline();
+  }
+
+  Future<void> _loadOutline() async {
+    try {
+      final detail = await _api.getTextbook(widget.textbookId);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _outline = detail.modules);
+    } catch (_) {
+      // The outline is supplementary; the lesson still works without it.
+    }
   }
 
   Future<void> _start() async {
@@ -63,9 +81,8 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
 
   Future<String> _listen() async {
     final recorder = widget.recorder ?? RecorderService();
-    final api = widget.apiClient ?? K12ApiClient(baseUrl: K12ApiClient.defaultBaseUrl);
     final bytes = await recorder.record();
-    return api.transcribeSpeech(
+    return _api.transcribeSpeech(
       audioBase64: base64Encode(bytes),
       mimeType: 'audio/wav',
     );
@@ -95,6 +112,7 @@ class _LiveLessonPageState extends State<LiveLessonPage> {
       onSend: _session.send,
       onListen: _listen,
       onAnswer: _session.answer,
+      outline: _outline,
     );
   }
 }

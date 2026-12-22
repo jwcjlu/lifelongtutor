@@ -61,15 +61,28 @@ class Textbook {
 }
 
 class KnowledgePointSummary {
-  const KnowledgePointSummary({required this.id, required this.name});
+  const KnowledgePointSummary({
+    required this.id,
+    required this.name,
+    this.status = '',
+    this.mastery = 0,
+  });
 
   final String id;
   final String name;
+
+  /// Mastery state from `/mastery-paths/.../map`: "new" | "learning" | "mastered".
+  final String status;
+
+  /// Display mastery 0..1.
+  final double mastery;
 
   factory KnowledgePointSummary.fromJson(Map<String, dynamic> json) {
     return KnowledgePointSummary(
       id: (json['kp_id'] ?? json['id'] ?? '') as String,
       name: json['name'] as String? ?? '',
+      status: json['status'] as String? ?? '',
+      mastery: (json['mastery'] as num?)?.toDouble() ?? 0,
     );
   }
 }
