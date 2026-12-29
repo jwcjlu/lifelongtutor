@@ -734,8 +734,22 @@ export const AssistantMessage = memo(function AssistantMessage({
   }, [msg.capability, resultEvent]);
 
   const visualizeResult = useMemo(() => {
-    if (msg.capability !== "visualize" || !resultEvent) return null;
-    return extractVisualizeResult(resultEvent.metadata);
+    if (!resultEvent) return null;
+    if (msg.capability === "visualize") {
+      return extractVisualizeResult(resultEvent.metadata);
+    }
+    // A mastery / K12 lesson turn can commit a whiteboard visualization
+    // through ``submit_visualization``. The backend carries that envelope
+    // under ``result.metadata.visualization`` (not at the top level like the
+    // ``visualize`` capability), so read it here for those capabilities too.
+    if (msg.capability === "mastery_path" || msg.capability === "k12_lesson") {
+      const nested = (resultEvent.metadata as Record<string, unknown> | undefined)
+        ?.visualization;
+      if (nested && typeof nested === "object") {
+        return extractVisualizeResult(nested as Record<string, unknown>);
+      }
+    }
+    return null;
   }, [msg.capability, resultEvent]);
 
   const videoLessonResult = useMemo(() => {

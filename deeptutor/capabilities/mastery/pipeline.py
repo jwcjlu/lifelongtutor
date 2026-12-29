@@ -378,6 +378,22 @@ class MasteryLoopPipeline(AgenticLoopPipeline):
         if not owned <= loaded:
             record_loaded_tools(context.session_id, loaded | owned)
 
+    def _result_payload_extras(self, context):
+        """Carry a whiteboard visualization committed via ``submit_visualization``.
+
+        The study whiteboard on the client reads ``result.metadata.visualization``
+        — the envelope a ``submit_visualization`` call committed this turn. The
+        K12 lesson pipeline already did this; mastery turns that draw a
+        whiteboard (practice cards drawn by submit_visualization) need the same
+        hand-off or the committed canvas never reaches the page.
+        """
+        from deeptutor.visualizers.protocol import VISUALIZATION_RESULT_KEY
+
+        envelope = context.metadata.get(VISUALIZATION_RESULT_KEY)
+        if isinstance(envelope, dict) and envelope:
+            return {"visualization": envelope}
+        return {}
+
     def _compose_enabled_tools(self, context):
         deferred = getattr(self, "_deferred_outline_names", set())
         return [name for name in super()._compose_enabled_tools(context) if name not in deferred]

@@ -682,17 +682,51 @@ async def grade_k12_error_variant(
     }
 
 
+def _resolve_persona_name(persona_id: str) -> str:
+    """Whether ``persona_id`` names a visible DeepTutor persona (own or admin preset)."""
+    from deeptutor.api.routers.personas import _persona_presets
+    from deeptutor.services.persona import (
+        InvalidPersonaNameError,
+        PersonaNotFoundError,
+        get_persona_service,
+    )
+
+    name = str(persona_id or "").strip()
+    if not name:
+        return ""
+    try:
+        get_persona_service().get_detail(name)
+        return name
+    except (PersonaNotFoundError, InvalidPersonaNameError):
+        pass
+    presets = _persona_presets(get_persona_service())
+    if presets is not None:
+        try:
+            presets.get_detail(name)
+            return name
+        except (PersonaNotFoundError, InvalidPersonaNameError):
+            pass
+    return ""
+
+
 @router.post("/voice/tts")
 async def k12_voice_tts(payload: VoiceTtsRequest) -> dict[str, object]:
     persona = load_teacher_persona(payload.persona_id)
-    if persona is None:
-        raise HTTPException(status_code=404, detail=f"Unknown teacher: {payload.persona_id}")
-    audio, content_type = await synthesize_k12_speech(
-        payload.text,
-        voice=persona.voice.voice_id,
-    )
+    if persona is not None:
+        voice_id = persona.voice.voice_id
+        audio, content_type = await synthesize_k12_speech(payload.text, voice=voice_id)
+    else:
+        # The teacher picker lists DeepTutor's own personas (peer / teacher /
+        # research-assistant and user-authored ones), not only the five K12
+        # teacher presets. They carry no voice of their own, so speak them with
+        # the configured default TTS voice instead of refusing the request.
+        persona_name = _resolve_persona_name(payload.persona_id)
+        if not persona_name:
+            raise HTTPException(status_code=404, detail=f"Unknown teacher: {payload.persona_id}")
+        voice_id = ""
+        audio, content_type = await synthesize_k12_speech(payload.text)
     return {
-        "voice_id": persona.voice.voice_id,
+        "voice_id": voice_id,
         "content_type": content_type,
         "audio_base64": base64.b64encode(audio).decode("ascii"),
     }

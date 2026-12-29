@@ -437,6 +437,12 @@ class DashScopeSTTAdapter(BaseSTTAdapter):
                 text
                 for item in values
                 if isinstance(item, dict)
+                # ``sentence_end`` is False while the recognizer is streaming an
+                # in-progress sentence (text grows with each partial), and True
+                # once the sentence is final. Accumulating the partials too
+                # produced one long run-on transcription with every prefix
+                # repeated. A payload that omits the flag is treated as final.
+                and item.get("sentence_end") is not False
                 for text in [item.get("text")]
                 if isinstance(text, str)
             ]
