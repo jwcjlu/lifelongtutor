@@ -34,6 +34,9 @@ SCHEMA = 1
 PREPARATION_VERSION = 2
 MAX_LESSON_PAGES = 6
 
+# ``## Page N`` sections written beside a scanned PDF by the visual OCR pass.
+_OCR_PAGE_SECTION = re.compile(r"^##[ \t]*Page[ \t]+(\d+)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+
 
 class LessonUnavailable(CapabilityPrerequisiteError):
     """Stop source-grounded tutoring, rather than silently fall back to guesses."""
@@ -139,6 +142,81 @@ def _balanced_candidates(groups: list[list[dict[str, Any]]]) -> list[dict[str, A
     return selected
 
 
+def _ocr_page_text(pdf_path: Path, page_number: int) -> str:
+    """Text for one physical PDF page from a sibling ``<stem>_OCR.txt`` file.
+
+    A scanned textbook's PDF text layer is only a watermark (page numbers,
+    publisher marks), so a page's pixels are the only real text source. When
+    an OCR pass wrote ``## Page N`` sections beside the PDF, use them so the
+    page can be verified without the model having to read the scan itself.
+    """
+    if page_number < 1:
+        return ""
+    ocr = pdf_path.with_name(pdf_path.stem + "_OCR.txt")
+    if not ocr.is_file():
+        return ""
+    try:
+        segments = _OCR_PAGE_SECTION.split(ocr.read_text(encoding="utf-8"))
+    except OSError:
+        return ""
+    # split() returns [preamble, n1, body1, n2, body2, ...]
+    for index in range(1, len(segments) - 1, 2):
+        if segments[index].strip() == str(page_number):
+            return segments[index + 1].strip()
+    return ""
+
+
+def _ocr_companion_keys(pdf_keys: list[str], raw_dir: Path) -> list[str]:
+    """OCR-companion document keys (``<stem>_OCR.txt``) of the in-scope PDFs.
+
+    The scoped retriever matches plain-text nodes by their path under ``raw``
+    (``_scope_matcher``), so the companion must be named in the search's
+    ``document_keys`` to take part in the scoped corpus — otherwise its nodes
+    are excluded before ranking and scanned pages never surface.
+    """
+    keys: list[str] = []
+    for pdf in pdf_keys:
+        ocr = Path(pdf).stem + "_OCR.txt"
+        if (raw_dir / ocr).is_file():
+            keys.append(ocr)
+    return keys
+
+
+def _ocr_companion_pdf(entry: dict[str, Any], pdf_keys: list[str]) -> str:
+    """The PDF key a search hit's OCR-companion document stands for, if any.
+
+    ``pdf_keys`` is the page-located, in-scope PDF set from the catalog; the
+    OCR transcript is only accepted when it names one of those PDFs, so
+    retrieval cannot widen the authorized scope through a stray text file.
+    """
+    candidates = [
+        str(entry.get("title") or ""),
+        Path(str(entry.get("source") or "")).name,
+    ]
+    for name in candidates:
+        if not name.lower().endswith("_ocr.txt"):
+            continue
+        stem = name[: -len("_OCR.txt")]
+        pdf_key = next((key for key in pdf_keys if Path(key).stem == stem), "")
+        if pdf_key:
+            return pdf_key
+    return ""
+
+
+def _ocr_sections(entry: dict[str, Any]) -> list[tuple[int, str]]:
+    """``(page_index, text)`` for each ``## Page N`` section in an OCR hit."""
+    text = str(entry.get("evidence_text") or entry.get("content") or "")
+    segments = _OCR_PAGE_SECTION.split(text)
+    sections: list[tuple[int, str]] = []
+    for index in range(1, len(segments) - 1, 2):
+        number = segments[index].strip()
+        body = segments[index + 1].strip()
+        if not number.isdigit() or not body:
+            continue
+        sections.append((int(number) - 1, body))
+    return sections
+
+
 def _enrich_pages(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Read only retrieved, authorized physical pages; retain parsed/OCR text."""
     import pymupdf
@@ -155,6 +233,11 @@ def _enrich_pages(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
             raise LessonUnavailable(str(exc)) from exc
         except (RuntimeError, ValueError) as exc:
             raise LessonUnavailable("The retrieved PDF page could not be read.") from exc
+        # A scanned page carries only a watermark in its text layer; a sibling
+        # OCR pass has the actual words. Prefer it when it covers more text.
+        scanned_ocr = _ocr_page_text(path, ref.page_index + 1)
+        if scanned_ocr and len(scanned_ocr) > len(native):
+            native = scanned_ocr
         parsed = candidate["text"]
         # Native page text supplies the surrounding explanation a short chunk
         # omits. Scanned PDFs still use OCR; original pixels remain mandatory.
@@ -989,6 +1072,9 @@ async def prepare_lesson(
         groups: list[list[dict[str, Any]]] = []
         for kb, index in indices.items():
             pipeline = LlamaIndexPipeline(kb_base_dir=str(index["base_dir"]))
+            ocr_keys = _ocr_companion_keys(
+                index["keys"], Path(index["base_dir"]) / index["name"] / "raw"
+            )
             for query in query_list[:3]:
                 group = []
                 if index["retrieval_mode"] == "legacy_page_bm25":
@@ -1009,13 +1095,48 @@ async def prepare_lesson(
                         Path(index["base_dir"]) / index["name"],
                         query[:400],
                         top_k=8,
-                        document_keys=index["keys"],
+                        document_keys=index["keys"] + ocr_keys,
                     )
                 if result.get("needs_reindex") or result.get("error_type"):
                     raise LessonUnavailable(
                         "The selected index could not be queried. Check embedding connectivity and index status."
                     )
                 for entry in result.get("sources", []):
+                    ocr_pdf = _ocr_companion_pdf(entry, index["keys"])
+                    if ocr_pdf:
+                        # A scanned textbook's page text is a sibling OCR
+                        # transcript (``<stem>_OCR.txt``), not the PDF pages
+                        # themselves: a chunk from that transcript maps back to
+                        # each ``## Page N`` section it carries, so retrieval
+                        # can return real, page-located PDF candidates.
+                        for page_index, section in _ocr_sections(entry):
+                            catalog_page = next(
+                                (
+                                    p
+                                    for p in index["pages"]
+                                    if p.get("document_key") == ocr_pdf
+                                    and p.get("page_index") == page_index
+                                ),
+                                None,
+                            )
+                            if catalog_page is None:
+                                continue
+                            key = (kb, ocr_pdf, page_index)
+                            ref = SourceRef(
+                                kb_ref=kb,
+                                document_key=ocr_pdf,
+                                source_digest=str(catalog_page.get("source_digest") or ""),
+                                page_index=page_index,
+                                page_label=str(catalog_page.get("page_label") or ""),
+                                parser_signature=str(catalog_page.get("parser_signature") or ""),
+                                node_id=str(entry.get("chunk_id") or ""),
+                            )
+                            if key not in pages:
+                                pages[key] = {"ref": ref.model_dump(), "text": section[:2000]}
+                            elif section and section not in pages[key]["text"]:
+                                pages[key]["text"] = (pages[key]["text"] + "\n" + section)[:8000]
+                            group.append(pages[key])
+                        continue
                     if (
                         entry.get("page_index") is None
                         or entry.get("source_schema_version") != SOURCE_SCHEMA_VERSION
